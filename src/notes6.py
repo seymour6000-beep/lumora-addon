@@ -94,3 +94,8 @@ rep("'9.0.0':{t:'Kindlewick 9.0'","'9.1.0':{t:'What to wear',items:"+_j.dumps(N9
 N911=["What to wear now speaks Canadian: toque, mitts, winter boots. A few settings labels now use Canadian spelling too (colour, favourites)."]
 rep("APP_VERSION='9.1.0'","APP_VERSION='9.1.1'")
 rep("'9.1.0':{t:'What to wear'","'9.1.1':{t:'Canadian wording',items:"+_j.dumps(N911)+"},\n  '9.1.0':{t:'What to wear'")
+
+N920=["Each light now has its own on/off switch on the card. The bulb picture is just a picture now, so you can't switch a light by accident.",
+"Lights fade on and fade off. Pick how long in Settings, Lights and rooms (Off, 1, 2, 4 or 8 seconds; 2 by default). It needs a bulb that supports fading in Home Assistant, otherwise the light simply switches."]
+rep("APP_VERSION='9.1.1'","APP_VERSION='9.2.0'")
+rep("'9.1.1':{t:'Canadian wording'","'9.2.0':{t:'Light switches and fading',items:"+_j.dumps(N920)+"},\n  '9.1.1':{t:'Canadian wording'")

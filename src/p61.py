@@ -14,7 +14,7 @@ rep("""  const DEVICE_FIELDS=['on','bri','color','temp'];""","""  const DEVICE_F
 rep("""    if(Object.keys(cmd).length){ const r=await srvApi('POST','/api/devices/'+encodeURIComponent(id)+'/set',cmd); if(!r.ok) deviceProblem(r); else Object.assign(d,cmd); }""","""    if(Object.keys(cmd).length){
       const prev=HOLDS.get(id); HOLDS.set(id,{c:cmd,until:Date.now()+HOLD_MS,color:cmd.color||(prev&&prev.color)||null});
       const r=await srvApi('POST','/api/devices/'+encodeURIComponent(id)+'/set',cmd);
-      if(!r.ok){ deviceProblem(r); if(prev) HOLDS.set(id,prev); else HOLDS.delete(id); } else { Object.assign(d,cmd); const h=HOLDS.get(id); if(h) h.until=Date.now()+HOLD_MS; }
+      if(!r.ok){ deviceProblem(r); if(prev) HOLDS.set(id,prev); else HOLDS.delete(id); } else { const c2={...cmd}; delete c2.fade; Object.assign(d,c2); const h=HOLDS.get(id); if(h) h.until=Date.now()+HOLD_MS; }
     }""")
 # a second main page, "More", for the alarm, music and other devices; the first page is just lights and cameras
 rep("const TABS=['Devices','Automations','Activity','Clock','Sky','Money','Apps','Settings'];","const TABS=['Devices','More','Automations','Activity','Clock','Sky','Money','Apps','Settings'];")

@@ -1384,6 +1384,7 @@ function createApp(userConfig = {}) {
           if (Number.isFinite(b.bri)) patch.bri = b.bri;
           if (Number.isFinite(b.temp)) patch.temp = b.temp;
           if (typeof b.color === 'string' && /^#[0-9a-f]{6}$/i.test(b.color)) patch.color = b.color;
+          if (Number.isFinite(b.fade) && b.fade > 0 && typeof b.on === 'boolean') patch.fade = Math.min(30, b.fade);
           if (!Object.keys(patch).length) return fail(req, res, 400, 'empty', 'Nothing to change.');
           await ha.setLight(id, patch);
           return json(req, res, 200, { ok: true });

@@ -233,10 +233,11 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
     async setLight(id, patch) {
       if (!LIGHT_ID.test(String(id))) throw Object.assign(new Error('Not a light'), { status: 400 });
       if (patch.on === false) {
-        await req('/api/services/light/turn_off', { method: 'POST', body: JSON.stringify({ entity_id: id }) });
+        await req('/api/services/light/turn_off', { method: 'POST', body: JSON.stringify(Object.assign({ entity_id: id }, patch.fade > 0 ? { transition: Math.min(30, patch.fade) } : {})) });
         return;
       }
       const data = { entity_id: id };
+      if (patch.fade > 0) data.transition = Math.min(30, patch.fade);
       if (patch.bri != null) data.brightness_pct = Math.max(1, Math.min(100, Math.round(patch.bri)));
       if (patch.temp != null) data.color_temp_kelvin = Math.max(1500, Math.min(9000, Math.round(patch.temp)));
       else if (typeof patch.color === 'string' && /^#[0-9a-f]{6}$/i.test(patch.color)) {

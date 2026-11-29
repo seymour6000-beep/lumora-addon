@@ -285,3 +285,8 @@ html[data-bgk]:not([data-bgk="soft"]):not([data-bgk="plain"]):not([data-bgk="wav
 .sundot{fill:#ffc233;stroke:var(--surface);stroke-width:3}
 .sundot.down{fill:var(--muted)}
 .suntxt{fill:var(--muted);font:600 11px var(--fb)}
+
+/* 9.2 power switch on each light card; the bulb icon is now just a picture */
+.lt .bulb{pointer-events:none;cursor:default}
+.lt .acts{align-items:center;gap:8px}
+.lt .sw.pw{flex:none}

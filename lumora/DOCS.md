@@ -206,3 +206,7 @@ New: **What to wear**. The weather chip at the top shows a short suggestion, and
 ## Kindlewick 9.1.1
 
 What to wear now uses Canadian wording (toque, mitts, winter boots), and a few labels use Canadian spelling (colour, favourites).
+
+## Kindlewick 9.2
+
+Each light card has its own on/off switch; the bulb picture no longer toggles the light. Lights can fade on and off: choose 1, 2, 4 or 8 seconds (or Off) in Settings, Lights and rooms. Fading is sent to Home Assistant as a transition, so the bulb or its integration must support it.
