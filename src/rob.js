@@ -38,7 +38,7 @@ document.addEventListener('change',()=>setTimeout(applyFx,60));
   }
   window.showTab=function(n){
     if(document.startViewTransition&&document.documentElement.dataset.fx==='full'&&Date.now()-ux<600){
-      try{ document.startViewTransition(()=>{ orig(n); enter(n); }); return; }catch(e){}
+      try{ const vt=document.startViewTransition(()=>{ orig(n); enter(n); }); [vt.ready,vt.finished,vt.updateCallbackDone].forEach(q=>q&&q.catch&&q.catch(()=>{})); return; }catch(e){}
     }
     orig(n); enter(n);
   };

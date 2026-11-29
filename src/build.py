@@ -12,7 +12,7 @@ rep('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+H
 rep('data-design="fog"','data-design="nocturne"')
 # early error capture
 k=s.index('<script>')+len('<script>')
-s=s[:k]+"\nwindow.__errs=[];addEventListener('error',function(e){var m=String(e.message||'');if(/ResizeObserver|Script error/i.test(m))return;window.__errs.push({t:Date.now(),m:m.slice(0,300),s:String(e.filename||'').split('/').pop()+':'+e.lineno});if(window.__errs.length>30)window.__errs.shift()});addEventListener('unhandledrejection',function(e){var r=e.reason;window.__errs.push({t:Date.now(),m:String(r&&r.message||r).slice(0,300),s:'promise'});if(window.__errs.length>30)window.__errs.shift()});\n"+s[k:]
+s=s[:k]+"\nwindow.__errs=[];addEventListener('error',function(e){var m=String(e.message||'');if(/ResizeObserver|Script error/i.test(m))return;window.__errs.push({t:Date.now(),m:m.slice(0,300),s:String(e.filename||'').split('/').pop()+':'+e.lineno});if(window.__errs.length>30)window.__errs.shift()});addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&r.name==='AbortError'&&/Transition was skipped|skipped/i.test(String(r.message)))return;window.__errs.push({t:Date.now(),m:String(r&&r.message||r).slice(0,300),s:'promise '+String((r&&r.stack||'').split('\\n')[1]||'').trim().replace(/^at /,'').slice(-70)});if(window.__errs.length>30)window.__errs.shift()});\n"+s[k:]
 # 2 shell markup
 a=s.index('<div id="bgfx"'); b=s.index('<section data-tab="Devices">')
 old=s[a:b]

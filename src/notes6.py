@@ -137,3 +137,7 @@ N100=["A fresh, warmer look all through the app: new colours for every design, r
 "Fixed: opening the bell and tapping How to fix or Hide tips no longer closes the list."]
 rep("APP_VERSION='9.3.0'","APP_VERSION='10.0.0'")
 rep("'9.3.0':{t:'Light groups'","'10.0.0':{t:'Hearth',items:"+_j.dumps(N100)+"},\n  '9.3.0':{t:'Light groups'")
+N1001=["Fixed a stray “Transition was skipped” message that could show up under Problems when you switched pages quickly.",
+"When a background step fails, Settings, Health now shows where it happened, so odd errors can be tracked down."]
+rep("APP_VERSION='10.0.0'","APP_VERSION='10.0.1'")
+rep("'10.0.0':{t:'Hearth'","'10.0.1':{t:'Small fixes',items:"+_j.dumps(N1001)+"},\n  '10.0.0':{t:'Hearth'")

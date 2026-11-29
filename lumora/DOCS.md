@@ -233,3 +233,6 @@ Fixed: fading a light on or off could change its colour. The last colour is reme
 
 ## Kindlewick 10 (Hearth)
 A warmer look across the app: new palettes, Fraunces and Nunito type, rounded shapes, a new icon set (dock included), illustrations for empty states, friendlier wording ("routines" instead of "automations"), a tidier Devices page, a bigger weather card, a fix for the bell list closing when you tap How to fix, and What to wear on the Devices card with Canadian wording.
+
+## Kindlewick 10.0.1
+Small fixes: no more stray "Transition was skipped" problem entries, and Settings, Health now shows where a background error happened.
