@@ -1805,7 +1805,7 @@ const MARKSVG_OLD='<span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true
 const MARK='<span class="mark">'+LOGO+'</span><span>Kindlewick</span>';
 let _bn=0;document.querySelectorAll('[data-brand]').forEach(e=>{ const k='_'+(_bn++); e.innerHTML=MARK.replace(/id="(k9\w)"/g,'id="$1'+k+'"').replace(/url\(#(k9\w)\)/g,'url(#$1'+k+')'); });
 const store={get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }};
-const DEFAULTS={homeName:'Home',timeFormat:'12',sideClock:true,showWeather:true,showAlerts:true,showSchool:true,haUrl:'',popups:true,popupSecs:6,fadeSecs:2,volume:70,reduceMotion:false,autoLock:0,hubUrl:'',lepro:'',autoAdd:true,outageOn:true,afterPower:'keepOff',powerMin:0,powerNotify:true,powerSound:true,powerPause:true,powerBri:60,powerWait:0,powerGap:0,powerNight:false,powerFrom:'22:00',powerTo:'07:00',powerOn:[],mimic:false,mimicFrom:'18:00',mimicTo:'23:00',pauseAll:false,lat:'',lon:'',tvMode:'auto',fxMode:'auto',serverAuto:true,probes:{},keepOffReturn:true,saverMin:'auto',shotBlur:true,remoteKeys:true,tvLegend:true};
+const DEFAULTS={homeName:'Home',timeFormat:'12',sideClock:true,showWeather:true,showAlerts:true,showSchool:true,haUrl:'',popups:true,popupSecs:6,fadeSecs:4,volume:70,reduceMotion:false,autoLock:0,hubUrl:'',lepro:'',autoAdd:true,outageOn:true,afterPower:'keepOff',powerMin:0,powerNotify:true,powerSound:true,powerPause:true,powerBri:60,powerWait:0,powerGap:0,powerNight:false,powerFrom:'22:00',powerTo:'07:00',powerOn:[],mimic:false,mimicFrom:'18:00',mimicTo:'23:00',pauseAll:false,lat:'',lon:'',tvMode:'auto',fxMode:'auto',serverAuto:true,probes:{},keepOffReturn:true,saverMin:'auto',shotBlur:true,remoteKeys:true,tvLegend:true};
 let settings={...DEFAULTS,...store.get('hub-settings',{})};
 const saveSettings=()=>store.set('hub-settings',settings);
 const fmt=hm=>{ if(settings.timeFormat==='24') return hm; const [h,m]=hm.split(':'); return ((+h%12)||12)+':'+m+(+h<12?' AM':' PM'); };
@@ -2564,7 +2564,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='9.2.0';
+const APP_VERSION='9.2.1';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4546,7 +4546,8 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
-  '9.2.0':{t:'Light switches and fading',items:["Each light now has its own on/off switch on the card. The bulb picture is just a picture now, so you can't switch a light by accident.", "Lights fade on and fade off. Pick how long in Settings, Lights and rooms (Off, 1, 2, 4 or 8 seconds; 2 by default). It needs a bulb that supports fading in Home Assistant, otherwise the light simply switches."]},
+  '9.2.1':{t:'Longer fade',items:["Lights now fade over 4 seconds by default (it was 2). You can still change it in Settings, Lights and rooms."]},
+  '9.2.0':{t:'Light switches and fading',items:["Each light now has its own on/off switch on the card. The bulb picture is just a picture now, so you can't switch a light by accident.", "Lights fade on and fade off. Pick how long in Settings, Lights and rooms (Off, 1, 2, 4 or 8 seconds; 4 by default). It needs a bulb that supports fading in Home Assistant, otherwise the light simply switches."]},
   '9.1.1':{t:'Canadian wording',items:["What to wear now speaks Canadian: toque, mitts, winter boots. A few settings labels now use Canadian spelling too (colour, favourites)."]},
   '9.1.0':{t:'What to wear',items:["New: What to wear. The weather chip at the top now says what to put on, and the Sky page has a What to wear card with the full list. It uses how cold it feels, wind, rain or snow and how much the day warms up or cools down.", "Fixed: the sun arc on the Sky page was drawing as a solid black shape since 7.0. It is a dotted arc with a sun dot again."]},
   '9.0.0':{t:'Kindlewick 9.0',items:["Kindlewick is now Kindlewick. The name shows everywhere you see it: the splash, the browser tab, the install name, alerts and help text. Your data, sign-ins and the Home Assistant add-on stay exactly as they were.", "There is a new logo: a flame on a small stand, and on the splash and sign-in it lights up and flickers softly. It stays still if you turn motion off.", "Fixes: Automation switches now show their on/off state correctly the moment the page opens, and the older backgrounds got a full redraw polish pass.", "Your Home Assistant scenes still start with Kindlewick, because that is how Home Assistant names them. The Google Home and Alexa help text keeps those names so the phrases still work."]},

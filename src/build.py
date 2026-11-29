@@ -253,7 +253,7 @@ rep("    update(x.id,{on:!x.on});\n  };\n  el.querySelector('.dot')","    update
 rep("    bulb.setAttribute('aria-pressed', String(d.on)); bulb.setAttribute('aria-label', d.name); bulb.disabled = off;","    bulb.setAttribute('aria-pressed', String(d.on)); bulb.setAttribute('aria-label', d.name); bulb.disabled = off;\n    const pw = el.querySelector('.pw'); pw.classList.toggle('on', !!(d.on&&!off)); pw.setAttribute('aria-checked', String(!!(d.on&&!off))); pw.setAttribute('aria-label', (d.on?'Turn off ':'Turn on ')+d.name); pw.disabled = off;")
 rep("async function update(id, patch){\n  await adapter.set(id, patch);","async function update(id, patch){\n  if(typeof patch.on==='boolean' && !('fade' in patch) && settings.fadeSecs>0) patch={...patch,fade:settings.fadeSecs};\n  await adapter.set(id, patch);")
 rep("for(const k in patch) if(!DEVICE_FIELDS.includes(k)&&k!=='online') d[k]=patch[k];","for(const k in patch) if(!DEVICE_FIELDS.includes(k)&&k!=='online'&&k!=='fade') d[k]=patch[k];\n    if(typeof patch.fade==='number'&&typeof patch.on==='boolean') cmd.fade=patch.fade;")
-rep("popups:true,popupSecs:6,","popups:true,popupSecs:6,fadeSecs:2,")
+rep("popups:true,popupSecs:6,","popups:true,popupSecs:6,fadeSecs:4,")
 rep('<div class="panel"><h3>Lights</h3><div id="lightNames"></div>','<div class="panel"><h3>Lights</h3><div class="srow"><label for="sFade">Fade lights on and off</label><select id="sFade" data-set="fadeSecs"><option value="0">Off, switch instantly</option><option value="1">1 second</option><option value="2">2 seconds</option><option value="4">4 seconds</option><option value="8">8 seconds</option></select></div><div id="lightNames"></div>')
 exec(open('/tmp/v3/p41.py').read())
 exec(open('/tmp/v3/rename.py').read())
