@@ -18,7 +18,7 @@ rep("""    if(Object.keys(cmd).length){ const r=await srvApi('POST','/api/device
     }""")
 # a second main page, "More", for the alarm, music and other devices; the first page is just lights and cameras
 rep("const TABS=['Devices','Automations','Activity','Clock','Sky','Money','Apps','Settings'];","const TABS=['Devices','More','Automations','Activity','Clock','Sky','Money','Apps','Settings'];")
-rep("Devices:icoInner('home'),Automations:","Devices:icoInner('home'),More:icoInner('more'),Automations:")
+rep("Devices:icoInner2('home'),Automations:","Devices:icoInner2('home'),More:icoInner2('more'),Automations:")
 rep('<section data-tab="Automations" hidden>','<section data-tab="More" hidden>\n<h2>More</h2>\n<div id="moreBox"></div>\n</section>\n<section data-tab="Automations" hidden>')
 
 # Lumora 7: new type

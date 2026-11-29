@@ -19,7 +19,7 @@
   const setOpen=on=>{ m.hidden=!on; bell.setAttribute('aria-expanded',String(on)); if(on){ document.documentElement.classList.remove('today-open'); if(tb) tb.setAttribute('aria-expanded','false'); try{ bindSettings(); }catch(e){} } };
   bell.onclick=e=>{ e.stopPropagation(); setOpen(m.hidden); };
   m.querySelector('.sw').addEventListener('click',()=>setTimeout(()=>{ try{ syncNotif(); }catch(e){} },0));
-  document.addEventListener('click',e=>{ if(!m.hidden&&!m.contains(e.target)&&!bell.contains(e.target)) setOpen(false); });
+  document.addEventListener('click',e=>{ if(!m.hidden&&e.target.isConnected&&!m.contains(e.target)&&!bell.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!m.hidden){ setOpen(false); bell.focus(); } });
   if(tb) tb.addEventListener('click',()=>{ if(!m.hidden) setOpen(false); },true);
   const paint=()=>{ const n=document.querySelectorAll('#noteList .nitem').length; pip.hidden=!n; bell.setAttribute('aria-label',n?'Notifications ('+n+')':'Notifications'); };

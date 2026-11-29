@@ -10,3 +10,7 @@ for _a,_b in [("'Set a color'","'Set a colour'"),("'Color and timer for '","'Col
     assert _a in s,_a
     s=s.replace(_a,_b)
 s=s.replace('Colored remote buttons','Coloured remote buttons')
+
+s=s.replace('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Nunito:wght@500;600;700;800&display=swap">')
+assert 'family=Fraunces' in s
+exec(open('/tmp/v3/hearth.py').read())

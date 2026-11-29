@@ -45,9 +45,7 @@
     const jan1=new Date(d.getFullYear(),0,1), doy=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-jan1)/864e5)+1;
     const wk=Math.ceil((doy+((jan1.getDay()+6)%7))/7);
     const hol=nextHoliday(d); if(hol) out.push(chip('Next holiday',hol.name+' · '+(hol.days===0?'today':hol.days===1?'tomorrow':'in '+hol.days+' days')));
-    out.push(chip('Day',doy+' · week '+wk));
     const on=(typeof state!=='undefined'&&state)?state.filter(x=>x.online!==false&&x.on).length:0;
-    out.push(chip('Lights',on?on+' on':'all off'));
     const m=$('hMeta'); const h=out.join(''); if(m&&m.dataset.k!==h){ m.dataset.k=h; m.innerHTML=h; }
     const fill=$('dayArcFill'), sun=$('dayArcSun'), al=$('dayArcL'), box=$('dayArc');
     if(box){ box.style.display=arc===null?'none':''; if(al) al.style.display=arc===null?'none':''; }

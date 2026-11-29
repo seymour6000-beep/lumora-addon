@@ -1,0 +1,77 @@
+/* ================= Kindlewick 10: Hearth ================= warm, soft, a little handmade */
+:root{--fd:"Fraunces","Iowan Old Style",Georgia,serif;--fb:"Nunito","Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f:var(--fb);--r:26px;--rs:14px;--rc:20px;--rp:999px;--ease:cubic-bezier(.25,.9,.3,1);--shadow:0 14px 34px -18px rgba(40,16,6,.55);--shadow-lg:0 26px 60px -24px rgba(40,16,6,.6)}
+:root[data-design="nocturne"],:root:not([data-design]){--bg:#17100d;--surface:#241915;--raise:#31231d;--ink:#fbefe1;--muted:#c3a996;--line:#4a362c;--accent:#ffb457;--accent2:#ff7f5e;--onaccent:#2a1500;--off:#3b2a22;--knob:#fff6ea;--ok:#8bdca7;--warn:#ffc561;--bad:#ff8d7a;--info:#9cc8ff}
+:root[data-design="daylight"]{--bg:#f3eadb;--surface:#fffaf0;--raise:#ffffff;--ink:#2d1f2f;--muted:#755f70;--line:#e2d3bd;--accent:#b4460f;--accent2:#7a3f8d;--onaccent:#ffffff;--off:#e6d9c4;--knob:#ffffff;--ok:#1e7a4c;--warn:#8a5600;--bad:#b3261e;--info:#1d5fc4}
+:root[data-design="ember"]{--bg:#1d0e08;--surface:#2b1710;--raise:#3a2017;--ink:#fff0e2;--muted:#cfa78f;--line:#563526;--accent:#ff6f3f;--accent2:#ffb14d;--onaccent:#260a00;--off:#432a1e;--knob:#fff0e2}
+:root[data-design="lagoon"]{--bg:#0f1b17;--surface:#172823;--raise:#20372f;--ink:#eaf6ec;--muted:#9bbcad;--line:#2f4c41;--accent:#f2c46d;--accent2:#7fd6b4;--onaccent:#2a1d00;--off:#264238;--knob:#f1fbf3}
+:root[data-design="porcelain"]{--bg:#eceee1;--surface:#fbfcf4;--raise:#ffffff;--ink:#25301f;--muted:#66745c;--line:#d5dbc4;--accent:#3f7a4a;--accent2:#b0702a;--onaccent:#ffffff;--off:#dde3cd;--knob:#ffffff}
+html,body{background-color:var(--bg)}
+body{font-family:var(--fb);font-weight:500;background:radial-gradient(60% 50% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 72%),radial-gradient(55% 50% at 100% 100%,color-mix(in srgb,var(--accent2) 13%,transparent),transparent 72%),var(--bg);background-attachment:fixed}
+h1,h2,h3,h4,.nh,.skytemp{font-family:var(--fd);font-weight:600;letter-spacing:0;font-variation-settings:"SOFT" 100,"opsz" 48}
+h1{font-weight:700}
+h2{font-size:1.65rem}
+h3{font-size:1.2rem}
+.btn,.chip,.bgbtn,.in,select,input,textarea,button{font-family:var(--fb)}
+.btn,.chip{font-weight:700;border-radius:var(--rp)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,#fff 12%),var(--accent));box-shadow:0 8px 20px -10px var(--accent)}
+.panel,.lt,.rcard,.skypanel,.mncard{border-radius:var(--r);box-shadow:var(--shadow);border-color:var(--line)}
+.lt.on{box-shadow:0 18px 44px -20px color-mix(in srgb,var(--c,var(--accent)) 70%,transparent),var(--shadow)}
+.skywear,.nitem{border-radius:var(--rc)}
+.in,select{border-radius:14px}
+.sw{box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+::selection{background:var(--accent);color:var(--onaccent)}
+
+/* shape signature: one tighter corner, like a card tucked into a sleeve */
+.panel,.lt,.rcard,.skypanel,.mncard,.skyhero,.today,.nitem,.skywear,.tile,.sbox,.statcard{border-radius:var(--r) var(--r) var(--r) 9px}
+.nitem{border-radius:16px 16px 16px 6px}
+/* lamp light pooling out of a lit card */
+.lt.on{background:radial-gradient(130% 160% at 6% 0%,color-mix(in srgb,var(--c,var(--accent)) 30%,var(--surface)) 0%,var(--surface) 62%)}
+.lt .bulb{border-radius:50% 50% 50% 14px}
+.lt.on .bulb{background:radial-gradient(circle at 35% 30%,#fff7d8,color-mix(in srgb,var(--c,var(--accent)) 85%,#fff 6%) 55%,color-mix(in srgb,var(--c,var(--accent)) 70%,#400) 100%);box-shadow:0 0 0 6px color-mix(in srgb,var(--c,var(--accent)) 20%,transparent),0 0 26px color-mix(in srgb,var(--c,var(--accent)) 60%,transparent)}
+/* paper grain over everything, very faint */
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
+/* a warm glow under the dock, like a hearth */
+body::before{content:"";display:block!important;position:fixed;left:50%;bottom:-120px;width:min(900px,120vw);height:340px;transform:translateX(-50%);pointer-events:none;z-index:0;background:radial-gradient(50% 50% at 50% 60%,color-mix(in srgb,var(--accent2) 28%,transparent),transparent 70%);opacity:.7}
+/* headings get a small flame mark */
+section>h2:first-child::before{content:"";flex:none;align-self:center;width:12px;height:16px;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:linear-gradient(180deg,var(--accent),var(--accent2));transform:rotate(-8deg);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+.chip[aria-pressed=true],.bgbtn[aria-pressed=true]{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 78%,var(--accent2)))}
+.strip .chip,.strip .btn{box-shadow:0 8px 18px -14px #000}
+.rchip[aria-pressed=true],.rcard .chip[aria-pressed=true]{background:transparent}
+.ico.nw .bl{fill:var(--accent);fill-opacity:.22;stroke:none}
+.tab .ico .bl{fill:#fff;fill-opacity:.28}
+.sw.on .knob,.sw.on::after{background:var(--knob)}
+.sw i{border-radius:50%}
+.sw.on i,.rule.on .sw i{background:#fff8ec}
+.hth-empty{display:flex!important;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 16px;color:var(--muted);max-width:420px;margin:6px auto;line-height:1.5}
+.hth-art{display:block;width:92px;height:92px;color:var(--accent)}
+.hth-art svg{width:100%;height:100%;display:block;max-width:none}
+.art .a-wax{fill:var(--raise);stroke:var(--line);stroke-width:1.5}
+.art .a-fl{fill:var(--accent)}
+.art .a-core{fill:var(--accent2)}
+.art .a-drip{fill:var(--surface)}
+.art .a-sh{fill:#000;opacity:.18}
+.art .a-glow{fill:var(--accent);opacity:.14}
+.art .a-line{stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
+.hth-txt{display:block;max-width:34ch}
+@media (prefers-reduced-motion:no-preference){.hth-art .a-fl{transform-origin:48px 36px;animation:hthf 3.2s ease-in-out infinite alternate}}
+@keyframes hthf{from{transform:scale(1) rotate(-1deg)}to{transform:scale(1.04,1.07) rotate(1.5deg)}}
+/* Hearth layout: greeting first, then the numbers, then the notes */
+@media (min-width:900px){
+ section[data-tab="Devices"]>.hero{grid-row:1}
+ section[data-tab="Devices"]>#ovStrip{grid-row:2}
+ section[data-tab="Devices"]>#noteBoxM{grid-row:3;max-height:none;align-self:start}
+ section[data-tab="Devices"]>.devsplit{grid-row:1/5}
+ section[data-tab="Devices"]:not([hidden]){grid-template-rows:auto auto auto minmax(0,1fr)}
+}
+/* Hearth weather */
+.skyhero{background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--surface)}
+#skyNow.skynow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center;text-align:left}
+#skyNow>.skybig{grid-row:1/3;width:96px;height:96px;margin:0}
+#skyNow>.skytemp{grid-column:2;font-size:4.6rem;line-height:1;text-align:left;margin:0}
+#skyNow>.skycond{grid-column:2;text-align:left;font:600 1.15rem var(--fb);color:var(--muted);margin:0}
+#skyNow>*:nth-child(n+4){grid-column:1/-1}
+#skyNow .skyfacts,#skyNow .skychips{margin-top:14px}
+@media (max-width:600px){#skyNow>.skytemp{font-size:3.6rem}#skyNow>.skybig{width:72px;height:72px}}
+#wxChip,.wxchip{gap:8px}
+.sunpath{stroke:var(--accent)!important;opacity:.55}

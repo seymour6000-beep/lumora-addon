@@ -127,3 +127,12 @@ N930=["Light groups. Every light card has a Group button. Tap it, choose Add, ty
 "Fades are smoother again: more steps a second, on a curve that looks even, and each step asks the bulb to ease into it."]
 rep("APP_VERSION='9.2.5'","APP_VERSION='9.3.0'")
 rep("'9.2.5':{t:'Fade keeps your colour'","'9.3.0':{t:'Light groups',items:"+_j.dumps(N930)+"},\n  '9.2.5':{t:'Fade keeps your colour'")
+N100=["A fresh, warmer look all through the app: new colours for every design, rounded Fraunces headings with Nunito text, softer shapes, a gentle glow under the dock and a little flame beside each page title.",
+"A brand new set of icons, including the ones in the dock.",
+"Little illustrations now sit in empty spots (no groups, no timers, no bills and so on) instead of plain grey text.",
+"Friendlier wording in many places. Automations are now called routines, and Find new devices replaces Scan for devices.",
+"Devices page: your greeting comes first, then the numbers, then notifications. Doubled-up bits (the Mode tile, the day counter and a second lights-on count) are gone.",
+"The weather card is bigger and warmer, with the temperature next to the icon and a warmer sun arc.",
+"Fixed: opening the bell and tapping How to fix or Hide tips no longer closes the list."]
+rep("APP_VERSION='9.3.0'","APP_VERSION='10.0.0'")
+rep("'9.3.0':{t:'Light groups'","'10.0.0':{t:'Hearth',items:"+_j.dumps(N100)+"},\n  '9.3.0':{t:'Light groups'")

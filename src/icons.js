@@ -60,6 +60,50 @@ Object.assign(ICODEF,{
   shuffle:{d:[],s:['M4 7h3.5c4 0 5 10 9 10H20','M4 17h3.5c1.4 0 2.4-1.2 3.3-2.8','M13.2 9.2C14 7.9 15 7 16.5 7H20','m18 5 2 2-2 2','m18 15 2 2-2 2']}
 });
 const icoInner=n=>{ const i=ICODEF[n]; if(!i) return ''; return i.d.map(p=>'<path class="d" d="'+p+'"/>').join('')+i.s.map(p=>'<path d="'+p+'"/>').join(''); };
-const ICO=(n,cls)=>'<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icoInner(n)+'</svg>';
+
+/* ---- Kindlewick 10: Hearth icon set. Plump shapes, 2px strokes, and a warm blush offset behind each one. The dock keeps its own glyphs. ---- */
+const ICONEW={
+  bulb:{b:['M12 3.4a6.6 6.6 0 0 0-3.9 11.9c.5.4.8 1 .8 1.6v.6h6.2v-.6c0-.6.3-1.2.8-1.6A6.6 6.6 0 0 0 12 3.4z'],s:['M12 3.4a6.6 6.6 0 0 0-3.9 11.9c.5.4.8 1 .8 1.6v.6h6.2v-.6c0-.6.3-1.2.8-1.6A6.6 6.6 0 0 0 12 3.4z','M9.8 19.6h4.4M10.8 21.8h2.4','M10.5 11.4c.8.9 1.2 1 1.5 1.8.3-.8.7-.9 1.5-1.8']},
+  bulboff:{b:['M12 3.4a6.6 6.6 0 0 0-3.9 11.9c.5.4.8 1 .8 1.6v.6h6.2v-.6c0-.6.3-1.2.8-1.6A6.6 6.6 0 0 0 12 3.4z'],s:['M12 3.4a6.6 6.6 0 0 0-3.9 11.9c.5.4.8 1 .8 1.6v.6h6.2v-.6c0-.6.3-1.2.8-1.6A6.6 6.6 0 0 0 12 3.4z','M9.8 19.6h4.4M10.8 21.8h2.4','M4.5 4.5l15 15']},
+  bell:{b:['M6.4 16.2V11a5.6 5.6 0 0 1 11.2 0v5.2l1.5 1.9H4.9z'],s:['M6.4 16.2V11a5.6 5.6 0 0 1 11.2 0v5.2l1.5 1.9H4.9z','M10 20.6a2.2 2.2 0 0 0 4 0']},
+  moon:{b:['M19.6 14.6A7.8 7.8 0 0 1 9.4 4.4a7.8 7.8 0 1 0 10.2 10.2z'],s:['M19.6 14.6A7.8 7.8 0 0 1 9.4 4.4a7.8 7.8 0 1 0 10.2 10.2z','M17.6 3.6v2.8M16.2 5h2.8']},
+  sun:{b:[circ(12,12,4)],s:[circ(12,12,4),'M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4']},
+  evening:{b:['M6.2 16.4a5.8 5.8 0 0 1 11.6 0z'],s:['M6.2 16.4a5.8 5.8 0 0 1 11.6 0z','M3 16.4h18M5.5 20h13','M12 5.6v2M5.2 8.2l1.4 1.4M18.8 8.2l-1.4 1.4']},
+  flame:{b:['M12 3c.8 3 4.6 5 4.6 9.6a4.6 4.6 0 0 1-9.2 0c0-1.9.9-3 2-4 .2 1.1.8 1.8 1.8 2C10.4 8 10.9 5.4 12 3z'],s:['M12 3c.8 3 4.6 5 4.6 9.6a4.6 4.6 0 0 1-9.2 0c0-1.9.9-3 2-4 .2 1.1.8 1.8 1.8 2C10.4 8 10.9 5.4 12 3z','M10.2 14.6a1.8 1.8 0 0 0 3.6 0c0-1-.8-1.5-1.8-2.4-1 .9-1.8 1.4-1.8 2.4z']},
+  heart:{b:['M12 20s-7.4-4.4-7.4-10a4.2 4.2 0 0 1 7.4-2.6A4.2 4.2 0 0 1 19.4 10C19.4 15.6 12 20 12 20z'],s:['M12 20s-7.4-4.4-7.4-10a4.2 4.2 0 0 1 7.4-2.6A4.2 4.2 0 0 1 19.4 10C19.4 15.6 12 20 12 20z']},
+  star:{b:['M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6 6.9 19.3l1-5.7-4.1-4 5.7-.8z'],s:['M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6 6.9 19.3l1-5.7-4.1-4 5.7-.8z']},
+  check:{b:[],s:['M5 12.8l4.4 4.4L19 7.6']},
+  plus:{b:[],s:['M12 5v14M5 12h14']},
+  close:{b:[],s:['M6 6l12 12M18 6L6 18']},
+  search:{b:[circ(10.5,10.5,6.2)],s:[circ(10.5,10.5,6.2),'m15.2 15.2 5 5']},
+  lock:{b:['M6 11h12v8.2A1.8 1.8 0 0 1 16.2 21H7.8A1.8 1.8 0 0 1 6 19.2z'],s:['M6 11h12v8.2A1.8 1.8 0 0 1 16.2 21H7.8A1.8 1.8 0 0 1 6 19.2z','M8.4 11V8a3.6 3.6 0 0 1 7.2 0v3','M12 15v2.4']},
+  user:{b:[circ(12,8.2,3.8)],s:[circ(12,8.2,3.8),'M4.8 20.4c.4-3.8 3.4-5.8 7.2-5.8s6.8 2 7.2 5.8']},
+  cal:{b:['M5.2 6.2h13.6a1.4 1.4 0 0 1 1.4 1.4v10.8a1.4 1.4 0 0 1-1.4 1.4H5.2a1.4 1.4 0 0 1-1.4-1.4V7.6a1.4 1.4 0 0 1 1.4-1.4z'],s:['M5.2 6.2h13.6a1.4 1.4 0 0 1 1.4 1.4v10.8a1.4 1.4 0 0 1-1.4 1.4H5.2a1.4 1.4 0 0 1-1.4-1.4V7.6a1.4 1.4 0 0 1 1.4-1.4z','M3.8 10.6h16.4M8 3.8v3.2M16 3.8v3.2']},
+  shield:{b:['M12 3.4l7 2.8v5.4c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.2z'],s:['M12 3.4l7 2.8v5.4c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.2z','M9.2 12l2 2 3.6-3.8']},
+  heartbeat:{b:[],s:['M3 12.5h4l2.4-6.5 4.2 12 2.4-5.5H21']},
+  alert:{b:['M12 3.8 21 19.6H3z'],s:['M12 3.8 21 19.6H3z','M12 10v4.2M12 17.2h.01']},
+  power:{b:[],s:['M12 3.6v8M7.2 6.6a7.2 7.2 0 1 0 9.6 0']},
+  door:{b:['M6.5 20.6V5.2A1.7 1.7 0 0 1 8.2 3.5h7.6A1.7 1.7 0 0 1 17.5 5.2v15.4z'],s:['M6.5 20.6V5.2A1.7 1.7 0 0 1 8.2 3.5h7.6A1.7 1.7 0 0 1 17.5 5.2v15.4','M3.5 20.6h17M14 12.4h.01']},
+  plug:{b:['M8 8h8v3.6a4 4 0 0 1-8 0z'],s:['M8 8h8v3.6a4 4 0 0 1-8 0z','M9.6 3.8V8M14.4 3.8V8M12 15.6v4.8']},
+  thermo:{b:[circ(12,16.6,3.6)],s:['M10 14.4V5.6a2 2 0 0 1 4 0v8.8',circ(12,16.6,3.6)]},
+  chart:{b:[],s:['M4.4 20h15.2M7.4 20v-6.4M12 20V6.4M16.6 20v-9.6']},
+  link:{b:[],s:['M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1 1','M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1-1']},
+  music:{b:['M9 17.5a2.6 2.6 0 1 1-2.6-2.6A2.6 2.6 0 0 1 9 17.5zM20 15.5a2.6 2.6 0 1 1-2.6-2.6 2.6 2.6 0 0 1 2.6 2.6z'],s:['M9 17.5V6l11-2v11.5','M9 9.5l11-2']}
+};
+Object.assign(ICONEW,{ list:ICODEF.list&&{b:[],s:ICODEF.list.s}, gear:{b:[circ(12,12,3)],s:[circ(12,12,3),'M12 3.4v2.4M12 18.2v2.4M3.4 12h2.4M18.2 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M5.9 18.1l1.7-1.7M16.4 7.6l1.7-1.7']} });
+
+Object.assign(ICONEW,{
+ home:{b:['M4.6 11 12 4.2l7.4 6.8v8.2a1.4 1.4 0 0 1-1.4 1.4H6a1.4 1.4 0 0 1-1.4-1.4z'],s:['M4.6 11 12 4.2l7.4 6.8v8.2a1.4 1.4 0 0 1-1.4 1.4H6a1.4 1.4 0 0 1-1.4-1.4z','M10 20.6v-5.2a2 2 0 0 1 4 0v5.2']},
+ bolt:{b:['M13.4 3 5.6 13.4h5.2L9.8 21l8.2-10.8h-5.4z'],s:['M13.4 3 5.6 13.4h5.2L9.8 21l8.2-10.8h-5.4z']},
+ pulse:{b:[],s:['M3 12.5h3.6l2.2-5.6 3.8 11 2.4-5.4H21']},
+ clock:{b:[circ(12,12,8.4)],s:[circ(12,12,8.4),'M12 7.4V12l3.2 2']},
+ sky:{b:['M7 18.6a4.4 4.4 0 0 1-.4-8.8 5.6 5.6 0 0 1 10.6 1.4 3.7 3.7 0 0 1-.4 7.4z'],s:['M7 18.6a4.4 4.4 0 0 1-.4-8.8 5.6 5.6 0 0 1 10.6 1.4 3.7 3.7 0 0 1-.4 7.4z']},
+ wallet:{b:['M4 7.6A1.8 1.8 0 0 1 5.8 5.8h11.4v3H5.8A1.8 1.8 0 0 1 4 7.6v9.6a1.8 1.8 0 0 0 1.8 1.8h12.4a1.8 1.8 0 0 0 1.8-1.8V10.6a1.8 1.8 0 0 0-1.8-1.8H5.8'],s:['M4 7.6A1.8 1.8 0 0 1 5.8 5.8h11.4v3','M4 7.6v9.6a1.8 1.8 0 0 0 1.8 1.8h12.4a1.8 1.8 0 0 0 1.8-1.8V10.6a1.8 1.8 0 0 0-1.8-1.8H5.8A1.8 1.8 0 0 1 4 7.6','M16 14h.01']},
+ apps:{b:['M4.5 4.5h6v6h-6zM13.5 13.5h6v6h-6z'],s:['M5.4 4.5h4.2a.9.9 0 0 1 .9.9v4.2a.9.9 0 0 1-.9.9H5.4a.9.9 0 0 1-.9-.9V5.4a.9.9 0 0 1 .9-.9z','M14.4 13.5h4.2a.9.9 0 0 1 .9.9v4.2a.9.9 0 0 1-.9.9h-4.2a.9.9 0 0 1-.9-.9v-4.2a.9.9 0 0 1 .9-.9z',circ(16.5,7.5,3),circ(7.5,16.5,3)]},
+ sliders:{b:[circ(9,7,2.4),circ(15,17,2.4)],s:['M4 7h2.6M11.4 7H20M4 17h8.6M17.4 17H20',circ(9,7,2.4),circ(15,17,2.4)]}
+});
+Object.assign(ICONEW,{more:{b:[],s:['M5 12h.01M12 12h.01M19 12h.01']}});
+const icoInner2=n=>{ const i=ICONEW[n]; if(!i) return icoInner(n); return i.b.map(p=>'<path class="bl" transform="translate(1.1 1.3)" d="'+p+'"/>').join('')+i.s.map(p=>'<path d="'+p+'"/>').join(''); };
+const ICO=(n,cls)=>'<svg class="ico nw'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icoInner2(n)+'</svg>';
 
 const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="k9t" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#4a2a8a"/><stop offset=".5" stop-color="#25124f"/><stop offset="1" stop-color="#0f0724"/></linearGradient><linearGradient id="k9e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".4" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><radialGradient id="k9g" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffb457" stop-opacity=".7"/><stop offset="1" stop-color="#ffb457" stop-opacity="0"/></radialGradient><linearGradient id="k9f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58f"/><stop offset=".42" stop-color="#ff9140"/><stop offset="1" stop-color="#e82f77"/></linearGradient><linearGradient id="k9i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf0"/><stop offset="1" stop-color="#ffd25e"/></linearGradient><linearGradient id="k9m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a8fb8"/><stop offset=".4" stop-color="#f3eefc"/><stop offset="1" stop-color="#6d6490"/></linearGradient></defs><rect x="1" y="3.5" width="62" height="60" rx="18" fill="#07031a"/><rect x="1" y="1" width="62" height="60" rx="18" fill="url(#k9t)"/><rect x="1.8" y="1.8" width="60.4" height="58.4" rx="17.3" fill="none" stroke="url(#k9e)" stroke-width="1.6"/><path d="M6 20C8 8 18 4 32 4s24 4 26 16C46 14 18 14 6 20z" fill="#fff" fill-opacity=".12"/><circle class="kw-glow" cx="32" cy="34" r="27" fill="url(#k9g)"/><g class="kw-flame"><path d="M32 7C33.6 17.5 45.5 23.5 45.5 36.5C45.5 44.8 39.5 50.5 32 50.5C24.5 50.5 18.5 44.8 18.5 36.5C18.5 29.6 22.6 26 25.8 21.4C26.4 24.6 27.8 26.2 29.4 26.8C29.2 19.6 30.4 12.6 32 7Z" fill="url(#k9f)"/><path d="M32 7C33.6 17.5 45.5 23.5 45.5 36.5C45.5 44.8 39.5 50.5 32 50.5C24.5 50.5 18.5 44.8 18.5 36.5C18.5 29.6 22.6 26 25.8 21.4C26.4 24.6 27.8 26.2 29.4 26.8C29.2 19.6 30.4 12.6 32 7Z" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".7"/><path class="kw-core" d="M32 29C33.8 33.2 38.4 36 38.4 41C38.4 45 35.6 47.6 32 47.6C28.4 47.6 25.6 45 25.6 41C25.6 36.8 30.4 34.6 32 29Z" fill="url(#k9i)"/></g><rect x="30.8" y="50.4" width="2.4" height="5.4" rx="1.2" fill="#f3eefc"/><rect x="21" y="55.2" width="22" height="3.8" rx="1.9" fill="url(#k9m)"/><ellipse cx="27.4" cy="33" rx="1.8" ry="4.2" fill="#fff" fill-opacity=".55" transform="rotate(14 27.4 33)"/></svg>';

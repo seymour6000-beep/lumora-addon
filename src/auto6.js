@@ -50,7 +50,7 @@
     /* summary line */
     let sum=document.getElementById('rsum'); if(!sum){ sum=el('p','rsum'); sum.id='rsum'; root.parentNode.insertBefore(sum,root); }
     const day0=new Date(); day0.setHours(0,0,0,0); const ranToday=(typeof activity!=='undefined'?activity:[]).filter(a=>a.t>=day0&&/^Automation ran:/.test(a.m)).length;
-    sum.textContent=rules.length?(rules.length+(rules.length===1?' automation':' automations')+' · '+rules.filter(r=>r.on).length+' on · '+ranToday+(ranToday===1?' run':' runs')+' today'):'';
+    sum.textContent=rules.length?(rules.length+(rules.length===1?' routine':' routines')+' · '+rules.filter(r=>r.on).length+' on · '+ranToday+(ranToday===1?' run':' runs')+' today'):'';
   }
   const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
   const _rr=renderRules; renderRules=function(){ _rr.apply(this,arguments); try{ enhance(); }catch(e){} };
