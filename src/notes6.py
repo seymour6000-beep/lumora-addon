@@ -133,6 +133,7 @@ N100=["A fresh, warmer look all through the app: new colours for every design, r
 "Friendlier wording in many places. Automations are now called routines, and Find new devices replaces Scan for devices.",
 "Devices page: your greeting comes first, then the numbers, then notifications. Doubled-up bits (the Mode tile, the day counter and a second lights-on count) are gone.",
 "The weather card is bigger and warmer, with the temperature next to the icon and a warmer sun arc.",
+"What to wear now shows on the Devices greeting card too, with Canadian wording (toque, mitts, rubber boots, long underwear).",
 "Fixed: opening the bell and tapping How to fix or Hide tips no longer closes the list."]
 rep("APP_VERSION='9.3.0'","APP_VERSION='10.0.0'")
 rep("'9.3.0':{t:'Light groups'","'10.0.0':{t:'Hearth',items:"+_j.dumps(N100)+"},\n  '9.3.0':{t:'Light groups'")

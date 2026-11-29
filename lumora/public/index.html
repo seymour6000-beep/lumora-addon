@@ -2920,6 +2920,7 @@ const HEALTH={server:true,ha:null};
     const out=[];
     const t=txt('wxTemp'), c=txt('wxCond');
     if(t&&t!=='…'&&t!=='—') out.push(chip('Outside',t+(c&&c!=='Loading weather…'&&c!=='No weather right now'?' · '+c.split(' · ')[0]:'')));
+    try{ if(window.__wxNow&&window.__wear){ const r=window.__wear(window.__wxNow,null); if(r&&r.items&&r.items.length) out.push(chip('Wear',r.items.slice(0,3).join(', ').toLowerCase())); } }catch(e){}
     const nm=d.getHours()*60+d.getMinutes()+d.getSeconds()/60, s=(typeof sunMinutes==='function')?sunMinutes(d,true):null;
     let arc=null, arcL='';
     if(s&&!s.none){
@@ -4529,7 +4530,7 @@ window.__claudeSplash=function(){
     if(!w||typeof w.feels!=='number') return null;
     const f=w.feels, items=[], wx=[], code=w.code, pop=d?d.pop:0, wind=w.wind||0;
     let head;
-    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Face cover','Mitts','Thermal layers','Insulated winter boots'); }
+    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Balaclava or neck warmer','Mitts','Long underwear','Insulated winter boots'); }
     else if(f<=-15){ head='Very cold'; items.push('Heavy parka','Toque','Mitts','Scarf','Insulated winter boots'); }
     else if(f<=-5){ head='Cold'; items.push('Winter coat','Toque','Gloves','Scarf'); }
     else if(f<=2){ head='Chilly, bundle up'; items.push('Warm coat','Toque','Gloves'); }
@@ -4537,15 +4538,15 @@ window.__claudeSplash=function(){
     else if(f<=14){ head='Mild'; items.push('Light jacket or hoodie'); }
     else if(f<=20){ head='Comfortable'; items.push('Long sleeves','Light layer for later'); }
     else if(f<=26){ head='Warm'; items.push('T-shirt','Light pants or shorts'); }
-    else if(f<=32){ head='Hot'; items.push('Light, loose clothes','Sun hat','Sunscreen'); }
-    else { head='Very hot'; items.push('Light, loose clothes','Sun hat','Sunscreen','Water bottle'); }
+    else if(f<=32){ head='Hot'; items.push('Light, loose clothes','Ball cap or sun hat','Sunscreen'); }
+    else { head='Very hot'; items.push('Light, loose clothes','Ball cap or sun hat','Sunscreen','Water bottle'); }
     const notes=[];
     if(SNOW(code)){ const bi=items.indexOf('Insulated winter boots'); if(bi>=0) items[bi]='Insulated waterproof winter boots'; else items.push('Waterproof boots'); wx.push('waterproof boots'); notes.push('Snow is falling'); }
     else if(ICE(code)){ items.push('Boots with good grip'); wx.push('grippy boots'); notes.push('Freezing rain makes things icy'); }
-    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Waterproof footwear'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
+    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Rubber boots'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
     else if(pop>=35){ items.push('Umbrella in your bag'); wx.push('umbrella'); notes.push('Some chance of rain'); }
     if(wind>=35&&f<=20){ items.push('Windproof outer layer'); notes.push('Strong wind'); }
-    if(code===45||code===48) notes.push('Foggy: wear something bright if you walk');
+    if(code===45||code===48) notes.push('Foggy, so wear something bright if you’re out walking');
     if(d&&d.hi-d.lo>=12&&f<=26) { items.push('Layers you can take off'); notes.push('The day swings '+Math.round(d.hi-d.lo)+' degrees'); }
     if(items.includes('Rain jacket')){ ['Jacket','Light jacket or hoodie','Windproof outer layer'].forEach(x=>{ const i=items.indexOf(x); if(i>=0) items.splice(i,1); }); if(f>14&&f<=20&&!items.includes('Long sleeves')) items.unshift('Long sleeves'); }
     return {head, items:[...new Set(items)], wx, note:notes.join('. ')};
@@ -4553,6 +4554,7 @@ window.__claudeSplash=function(){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   window.__wear=wear;
   window.__wearChip=function(w){
+    window.__wxNow=w;
     const el=document.getElementById('wxWear'); if(!el) return;
     const r=wear(w,null); if(!r){ el.textContent=''; el.hidden=true; return; }
     el.hidden=false; el.textContent='Wear: '+[r.items[0].toLowerCase()].concat(r.wx.slice(0,2)).filter((x,i,a)=>a.indexOf(x)===i).join(', '); el.title='What to wear: '+r.items.join(', ');
@@ -4710,7 +4712,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
-  '10.0.0':{t:'Hearth',items:["A fresh, warmer look all through the app: new colours for every design, rounded Fraunces headings with Nunito text, softer shapes, a gentle glow under the dock and a little flame beside each page title.", "A brand new set of icons, including the ones in the dock.", "Little illustrations now sit in empty spots (no groups, no timers, no bills and so on) instead of plain grey text.", "Friendlier wording in many places. Automations are now called routines, and Find new devices replaces Scan for devices.", "Devices page: your greeting comes first, then the numbers, then notifications. Doubled-up bits (the Mode tile, the day counter and a second lights-on count) are gone.", "The weather card is bigger and warmer, with the temperature next to the icon and a warmer sun arc.", "Fixed: opening the bell and tapping How to fix or Hide tips no longer closes the list."]},
+  '10.0.0':{t:'Hearth',items:["A fresh, warmer look all through the app: new colours for every design, rounded Fraunces headings with Nunito text, softer shapes, a gentle glow under the dock and a little flame beside each page title.", "A brand new set of icons, including the ones in the dock.", "Little illustrations now sit in empty spots (no groups, no timers, no bills and so on) instead of plain grey text.", "Friendlier wording in many places. Automations are now called routines, and Find new devices replaces Scan for devices.", "Devices page: your greeting comes first, then the numbers, then notifications. Doubled-up bits (the Mode tile, the day counter and a second lights-on count) are gone.", "The weather card is bigger and warmer, with the temperature next to the icon and a warmer sun arc.", "What to wear now shows on the Devices greeting card too, with Canadian wording (toque, mitts, rubber boots, long underwear).", "Fixed: opening the bell and tapping How to fix or Hide tips no longer closes the list."]},
   '9.3.0':{t:'Light groups',items:["Light groups. Every light card has a Group button. Tap it, choose Add, type a name, and Save. Groups you make show up in a row above the lights: tap one to turn all its lights on, and tap it again when they are all on to turn them off. A light can be in more than one group.", "The room buttons (Turn all on and off) now fade too, and they act on all the lights at once.", "Fades are smoother again: more steps a second, on a curve that looks even, and each step asks the bulb to ease into it."]},
   '9.2.5':{t:'Fade keeps your colour',items:["Fixed: fading a light on or off could change its colour. Kindlewick now remembers each light's colour and sends it with every fade step, so the colour stays put."]},
   '9.2.4':{t:'Bug fixes',items:["Fixed: long light names were cut off with dots on the light cards. They now wrap to two lines.", "Fixed: the demo music artist was renamed by mistake and looked cut off."]},

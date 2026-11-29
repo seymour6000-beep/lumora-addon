@@ -34,6 +34,7 @@
     const out=[];
     const t=txt('wxTemp'), c=txt('wxCond');
     if(t&&t!=='…'&&t!=='—') out.push(chip('Outside',t+(c&&c!=='Loading weather…'&&c!=='Weather unavailable'?' · '+c.split(' · ')[0]:'')));
+    try{ if(window.__wxNow&&window.__wear){ const r=window.__wear(window.__wxNow,null); if(r&&r.items&&r.items.length) out.push(chip('Wear',r.items.slice(0,3).join(', ').toLowerCase())); } }catch(e){}
     const nm=d.getHours()*60+d.getMinutes()+d.getSeconds()/60, s=(typeof sunMinutes==='function')?sunMinutes(d,true):null;
     let arc=null, arcL='';
     if(s&&!s.none){
