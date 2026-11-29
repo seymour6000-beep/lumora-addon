@@ -290,3 +290,7 @@ html[data-bgk]:not([data-bgk="soft"]):not([data-bgk="plain"]):not([data-bgk="wav
 .lt .bulb{pointer-events:none;cursor:default}
 .lt .acts{align-items:center;gap:8px}
 .lt .sw.pw{flex:none}
+.lt .sw.pw{transform:scale(.82);margin:0 -5px}
+.lt .acts{gap:4px}
+/* long names wrap to two lines instead of being cut off */
+.lt .row .name{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;word-break:break-word}

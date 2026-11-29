@@ -218,3 +218,7 @@ Fading now works on every bulb. A bulb that reports it can fade by itself gets a
 ## Kindlewick 9.2.3
 
 Smoother software fades (up to 8 brightness steps a second, on an even-looking curve). Only switching a light on or off fades now; dragging a slider or picking a colour no longer starts a slow fade.
+
+## Kindlewick 9.2.4
+
+Bug fixes: long light names wrap to two lines instead of being cut off, and the demo music artist name is back to normal.

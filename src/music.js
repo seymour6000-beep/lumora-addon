@@ -7,7 +7,7 @@
   let players=[], haOk=true, chosen='', busy=false, lastErr='';
   try{ chosen=localStorage.getItem('hub-musicpick')||''; }catch(e){}
   /* demo mode: a pretend Spotify player so you can try the controls */
-  const TR=[['Golden Hour','Lumora Demo Band',212],['Porch Light','The Dimmers',187],['Warm White','Kelvin & Co',240]];
+  const TR=[['Golden Hour','The Demo Band',212],['Porch Light','The Dimmers',187],['Warm White','Kelvin & Co',240]];
   let dm={id:'media_player.spotify_demo',name:'Spotify (demo)',state:'paused',spotify:true,title:TR[0][0],artist:TR[0][1],album:'Demo',volume:35,muted:false,source:'Kitchen speaker',sources:['Kitchen speaker','Living room','Phone'],shuffle:false,picture:'',duration:TR[0][2],position:0,_i:0,_t:Date.now()};
   const dmTick=()=>{ const now=Date.now(); if(dm.state==='playing'){ dm.position+= (now-dm._t)/1000; if(dm.position>=dm.duration){ dmSkip(1); } } dm._t=now; };
   function dmSkip(n){ dm._i=(dm._i+n+TR.length)%TR.length; const t=TR[dm._i]; dm.title=t[0]; dm.artist=t[1]; dm.duration=t[2]; dm.position=0; }

@@ -112,3 +112,8 @@ N923=["Fades are smoother on bulbs that can't fade themselves: the brightness no
 "Fixed: moving a light's slider or picking a colour no longer starts a slow fade. Only switching a light on or off fades."]
 rep("APP_VERSION='9.2.2'","APP_VERSION='9.2.3'")
 rep("'9.2.2':{t:'Fade on every bulb'","'9.2.3':{t:'Smoother fades',items:"+_j.dumps(N923)+"},\n  '9.2.2':{t:'Fade on every bulb'")
+
+N924=["Fixed: long light names were cut off with dots on the light cards. They now wrap to two lines.",
+"Fixed: the demo music artist was renamed by mistake and looked cut off."]
+rep("APP_VERSION='9.2.3'","APP_VERSION='9.2.4'")
+rep("'9.2.3':{t:'Smoother fades'","'9.2.4':{t:'Bug fixes',items:"+_j.dumps(N924)+"},\n  '9.2.3':{t:'Smoother fades'")
