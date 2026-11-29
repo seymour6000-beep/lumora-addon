@@ -144,8 +144,8 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
     /* some bulbs drop back to white (or forget their colour) when told only a brightness: send the colour with every step */
     const colour = {};
     if (patch.temp != null) colour.temp = patch.temp; else if (patch.color) colour.color = patch.color; else if (lastCol.get(id)) Object.assign(colour, lastCol.get(id));
-    /* eyes see brightness on a curve, so ease in square-root space; send as fast as the bulb answers, never faster than 8 times a second */
-    const level = (t) => { const v = (1 - t) * Math.sqrt(from) + t * Math.sqrt(to); return v * v; };
+    /* the eye sees brightness on a curve (gamma 2.2); send as fast as the bulb answers, with a short pause between sends */
+    const G = 2.2, level = (t) => { const v = (1 - t) * Math.pow(from, 1 / G) + t * Math.pow(to, 1 / G); return Math.pow(v, G); };
     const run = async () => {
       try {
         const t0 = Date.now(); let last = -1, first = true;
@@ -154,8 +154,8 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
           const t = Math.min(1, (Date.now() - t0) / (secs * 1000));
           const pct = Math.round(level(t));
           if (t >= 1) break;
-          if (pct !== last && pct >= 1) { await direct(id, Object.assign({ on: true, bri: pct }, colour)); first = false; last = pct; }
-          await sleep(125);
+          if (pct !== last && pct >= 1) { await direct(id, Object.assign({ on: true, bri: pct, fade: 0.3 }, colour)); first = false; last = pct; }
+          await sleep(70);
         }
         if (ramps.get(id) !== token) return;
         if (patch.on === false) await direct(id, { on: false });

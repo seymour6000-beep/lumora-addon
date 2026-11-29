@@ -121,3 +121,9 @@ rep("'9.2.3':{t:'Smoother fades'","'9.2.4':{t:'Bug fixes',items:"+_j.dumps(N924)
 N925=["Fixed: fading a light on or off could change its colour. Kindlewick now remembers each light's colour and sends it with every fade step, so the colour stays put."]
 rep("APP_VERSION='9.2.4'","APP_VERSION='9.2.5'")
 rep("'9.2.4':{t:'Bug fixes'","'9.2.5':{t:'Fade keeps your colour',items:"+_j.dumps(N925)+"},\n  '9.2.4':{t:'Bug fixes'")
+
+N930=["Light groups. Every light card has a Group button. Tap it, choose Add, type a name, and Save. Groups you make show up in a row above the lights: tap one to turn all its lights on, and tap it again when they are all on to turn them off. A light can be in more than one group.",
+"The room buttons (Turn all on and off) now fade too, and they act on all the lights at once.",
+"Fades are smoother again: more steps a second, on a curve that looks even, and each step asks the bulb to ease into it."]
+rep("APP_VERSION='9.2.5'","APP_VERSION='9.3.0'")
+rep("'9.2.5':{t:'Fade keeps your colour'","'9.3.0':{t:'Light groups',items:"+_j.dumps(N930)+"},\n  '9.2.5':{t:'Fade keeps your colour'")
