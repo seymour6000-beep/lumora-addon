@@ -117,3 +117,7 @@ N924=["Fixed: long light names were cut off with dots on the light cards. They n
 "Fixed: the demo music artist was renamed by mistake and looked cut off."]
 rep("APP_VERSION='9.2.3'","APP_VERSION='9.2.4'")
 rep("'9.2.3':{t:'Smoother fades'","'9.2.4':{t:'Bug fixes',items:"+_j.dumps(N924)+"},\n  '9.2.3':{t:'Smoother fades'")
+
+N925=["Fixed: fading a light on or off could change its colour. Kindlewick now remembers each light's colour and sends it with every fade step, so the colour stays put."]
+rep("APP_VERSION='9.2.4'","APP_VERSION='9.2.5'")
+rep("'9.2.4':{t:'Bug fixes'","'9.2.5':{t:'Fade keeps your colour',items:"+_j.dumps(N925)+"},\n  '9.2.4':{t:'Bug fixes'")

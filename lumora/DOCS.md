@@ -222,3 +222,7 @@ Smoother software fades (up to 8 brightness steps a second, on an even-looking c
 ## Kindlewick 9.2.4
 
 Bug fixes: long light names wrap to two lines instead of being cut off, and the demo music artist name is back to normal.
+
+## Kindlewick 9.2.5
+
+Fixed: fading a light on or off could change its colour. The last colour is remembered and sent with every fade step.

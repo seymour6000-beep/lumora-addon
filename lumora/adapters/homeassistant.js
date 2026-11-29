@@ -38,8 +38,11 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
   };
   const hex = (rgb) => '#' + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
 
+  const lastCol = new Map();
+  const colourOf = (a) => (a.color_mode === 'color_temp' && a.color_temp_kelvin ? { temp: a.color_temp_kelvin } : Array.isArray(a.rgb_color) && a.rgb_color.length === 3 ? { color: hex(a.rgb_color) } : a.color_temp_kelvin ? { temp: a.color_temp_kelvin } : null);
   function mapLight(s) {
     const a = s.attributes || {};
+    if (s.state === 'on') { const c = colourOf(a); if (c) lastCol.set(s.entity_id, c); }
     const online = s.state !== 'unavailable' && s.state !== 'unknown';
     const on = s.state === 'on';
     const out = {
@@ -137,7 +140,10 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
       const target = Math.max(1, Math.min(100, Math.round(patch.bri != null ? patch.bri : (isOn ? cur : (lastBri.get(id) || 100)))));
       lastBri.set(id, target); token.bri = target; from = isOn ? cur : 1; to = target;
     }
-    const colour = {}; if (patch.on !== false) { if (patch.temp != null) colour.temp = patch.temp; if (patch.color) colour.color = patch.color; }
+    if (isOn) { const c0 = colourOf(a); if (c0) lastCol.set(id, c0); }
+    /* some bulbs drop back to white (or forget their colour) when told only a brightness: send the colour with every step */
+    const colour = {};
+    if (patch.temp != null) colour.temp = patch.temp; else if (patch.color) colour.color = patch.color; else if (lastCol.get(id)) Object.assign(colour, lastCol.get(id));
     /* eyes see brightness on a curve, so ease in square-root space; send as fast as the bulb answers, never faster than 8 times a second */
     const level = (t) => { const v = (1 - t) * Math.sqrt(from) + t * Math.sqrt(to); return v * v; };
     const run = async () => {
@@ -148,7 +154,7 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
           const t = Math.min(1, (Date.now() - t0) / (secs * 1000));
           const pct = Math.round(level(t));
           if (t >= 1) break;
-          if (pct !== last && pct >= 1) { await direct(id, Object.assign({ on: true, bri: pct }, first ? colour : {})); first = false; last = pct; }
+          if (pct !== last && pct >= 1) { await direct(id, Object.assign({ on: true, bri: pct }, colour)); first = false; last = pct; }
           await sleep(125);
         }
         if (ramps.get(id) !== token) return;

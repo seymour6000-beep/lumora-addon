@@ -2564,7 +2564,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='9.2.4';
+const APP_VERSION='9.2.5';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4546,6 +4546,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '9.2.5':{t:'Fade keeps your colour',items:["Fixed: fading a light on or off could change its colour. Kindlewick now remembers each light's colour and sends it with every fade step, so the colour stays put."]},
   '9.2.4':{t:'Bug fixes',items:["Fixed: long light names were cut off with dots on the light cards. They now wrap to two lines.", "Fixed: the demo music artist was renamed by mistake and looked cut off."]},
   '9.2.3':{t:'Smoother fades',items:["Fades are smoother on bulbs that can't fade themselves: the brightness now changes up to eight times a second along a curve that looks even to the eye, instead of a few big steps.", "Fixed: moving a light's slider or picking a colour no longer starts a slow fade. Only switching a light on or off fades."]},
   '9.2.2':{t:'Fade on every bulb',items:["Fading now works on every bulb. If your bulb can fade itself, Kindlewick lets it. If it can't (many Home Assistant bulb integrations can't), Kindlewick steps the brightness up or down itself over the time you picked."]},
