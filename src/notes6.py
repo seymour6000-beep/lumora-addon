@@ -86,3 +86,8 @@ N900=["Lumora is now Kindlewick. The name shows everywhere you see it: the splas
 "Your Home Assistant scenes still start with Lumora, because that is how Home Assistant names them. The Google Home and Alexa help text keeps those names so the phrases still work."]
 rep("APP_VERSION='8.6.0'","APP_VERSION='9.0.0'")
 rep("'8.6.0':{t:'Lumora 8.6'","'9.0.0':{t:'Kindlewick 9.0',items:"+_j.dumps(N900)+"},\n  '8.6.0':{t:'Lumora 8.6'")
+
+N910=["New: What to wear. The weather chip at the top now says what to put on, and the Sky page has a What to wear card with the full list. It uses how cold it feels, wind, rain or snow and how much the day warms up or cools down.",
+"Fixed: the sun arc on the Sky page was drawing as a solid black shape since 7.0. It is a dotted arc with a sun dot again."]
+rep("APP_VERSION='9.0.0'","APP_VERSION='9.1.0'")
+rep("'9.0.0':{t:'Kindlewick 9.0'","'9.1.0':{t:'What to wear',items:"+_j.dumps(N910)+"},\n  '9.0.0':{t:'Kindlewick 9.0'")

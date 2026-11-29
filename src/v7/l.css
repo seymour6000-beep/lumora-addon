@@ -264,3 +264,24 @@ body[data-auth="out"] #ytStack,html[data-popout="1"] #ytStack{display:none}
 /* 8.5 backgrounds show again: the 8.0 body fill was hiding them */
 body{background:radial-gradient(55% 45% at 0% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--accent2) 18%,transparent),transparent 70%)!important;background-attachment:fixed}
 html[data-bgk]:not([data-bgk="soft"]):not([data-bgk="plain"]):not([data-bgk="waves"]) body{background:none!important}
+
+/* ---- 9.1 what to wear ---- */
+#topBar .wxwear{font-size:.78rem;color:var(--muted);white-space:nowrap;padding-left:10px;border-left:1px solid var(--line);max-width:230px;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+#topBar .wxwear[hidden]{display:none}
+@media (max-width:1100px){#topBar .wxwear{display:none}}
+.skywear{margin-top:14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))}
+.skywear .swh{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.skywear .swh b{font:700 1rem var(--fd);color:var(--ink)}
+.skywear .swh span{font-size:.82rem;color:var(--muted)}
+.skywear ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.skywear li{padding:5px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.84rem;color:var(--ink)}
+.skywear .sub{margin:8px 0 0}
+
+/* sun arc on the Sky page (its styles were lost in the 7.0 rebuild: it drew as a solid black shape) */
+.sunhz{stroke:var(--line);stroke-width:1.5}
+.sunpath{fill:none;stroke:color-mix(in srgb,var(--ink) 28%,transparent);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.sunlit{fill:none;stroke:#f6a623;stroke-width:5;stroke-linecap:round}
+.sunglow{fill:#f6a623;opacity:.25}
+.sundot{fill:#ffc233;stroke:var(--surface);stroke-width:3}
+.sundot.down{fill:var(--muted)}
+.suntxt{fill:var(--muted);font:600 11px var(--fb)}
