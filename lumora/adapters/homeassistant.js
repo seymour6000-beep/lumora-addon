@@ -125,32 +125,35 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
   async function softFade(id, patch, st) {
     const a = (st && st.attributes) || {}, isOn = !!st && st.state === 'on';
     const cur = a.brightness != null ? Math.max(1, Math.round((a.brightness / 255) * 100)) : 100;
-    const secs = Math.min(30, patch.fade), n = Math.max(3, Math.min(20, Math.round(secs * 2))), gap = (secs * 1000) / n;
+    if (patch.on === true && isOn && patch.bri == null) return direct(id, Object.assign({}, patch, { fade: 0 }));
+    const secs = Math.min(30, patch.fade);
     const token = {}; ramps.set(id, Object.assign(token, { on: patch.on }));
-    const steps = [];
+    let from, to;
     if (patch.on === false) {
       if (!isOn) { ramps.delete(id); return direct(id, { on: false }); }
       if (cur > 3) lastBri.set(id, cur);
-      token.bri = lastBri.get(id) || cur;
-      for (let i = 1; i < n; i++) steps.push(Math.round(cur * (1 - i / n)));
+      token.bri = lastBri.get(id) || cur; from = cur; to = 0;
     } else {
       const target = Math.max(1, Math.min(100, Math.round(patch.bri != null ? patch.bri : (isOn ? cur : (lastBri.get(id) || 100)))));
-      lastBri.set(id, target); token.bri = target;
-      const from = isOn ? cur : 1;
-      for (let i = 0; i <= n; i++) steps.push(Math.max(1, Math.round(from + (target - from) * (i / n))));
+      lastBri.set(id, target); token.bri = target; from = isOn ? cur : 1; to = target;
     }
     const colour = {}; if (patch.on !== false) { if (patch.temp != null) colour.temp = patch.temp; if (patch.color) colour.color = patch.color; }
+    /* eyes see brightness on a curve, so ease in square-root space; send as fast as the bulb answers, never faster than 8 times a second */
+    const level = (t) => { const v = (1 - t) * Math.sqrt(from) + t * Math.sqrt(to); return v * v; };
     const run = async () => {
       try {
-        let first = true;
-        for (const pct of steps) {
+        const t0 = Date.now(); let last = -1, first = true;
+        for (;;) {
           if (ramps.get(id) !== token) return;
-          await direct(id, Object.assign({ on: true, bri: Math.max(1, pct) }, first ? colour : {}));
-          first = false;
-          await sleep(gap);
+          const t = Math.min(1, (Date.now() - t0) / (secs * 1000));
+          const pct = Math.round(level(t));
+          if (t >= 1) break;
+          if (pct !== last && pct >= 1) { await direct(id, Object.assign({ on: true, bri: pct }, first ? colour : {})); first = false; last = pct; }
+          await sleep(125);
         }
         if (ramps.get(id) !== token) return;
         if (patch.on === false) await direct(id, { on: false });
+        else await direct(id, { on: true, bri: to });
       } catch (e) { /* the next command wins */ }
       finally { if (ramps.get(id) === token) ramps.delete(id); }
     };

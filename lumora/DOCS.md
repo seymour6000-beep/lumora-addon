@@ -214,3 +214,7 @@ Each light card has its own on/off switch; the bulb picture no longer toggles th
 ## Kindlewick 9.2.2
 
 Fading now works on every bulb. A bulb that reports it can fade by itself gets a normal Home Assistant transition. Any other bulb (many integrations cannot fade) is faded by Kindlewick, which steps the brightness up or down over the chosen time and turns the light off at the end.
+
+## Kindlewick 9.2.3
+
+Smoother software fades (up to 8 brightness steps a second, on an even-looking curve). Only switching a light on or off fades now; dragging a slider or picking a colour no longer starts a slow fade.

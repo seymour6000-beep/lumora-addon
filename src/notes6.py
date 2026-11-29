@@ -107,3 +107,8 @@ rep("'9.2.0':{t:'Light switches and fading'","'9.2.1':{t:'Longer fade',items:"+_
 N922=["Fading now works on every bulb. If your bulb can fade itself, Kindlewick lets it. If it can't (many Home Assistant bulb integrations can't), Kindlewick steps the brightness up or down itself over the time you picked."]
 rep("APP_VERSION='9.2.1'","APP_VERSION='9.2.2'")
 rep("'9.2.1':{t:'Longer fade'","'9.2.2':{t:'Fade on every bulb',items:"+_j.dumps(N922)+"},\n  '9.2.1':{t:'Longer fade'")
+
+N923=["Fades are smoother on bulbs that can't fade themselves: the brightness now changes up to eight times a second along a curve that looks even to the eye, instead of a few big steps.",
+"Fixed: moving a light's slider or picking a colour no longer starts a slow fade. Only switching a light on or off fades."]
+rep("APP_VERSION='9.2.2'","APP_VERSION='9.2.3'")
+rep("'9.2.2':{t:'Fade on every bulb'","'9.2.3':{t:'Smoother fades',items:"+_j.dumps(N923)+"},\n  '9.2.2':{t:'Fade on every bulb'")
