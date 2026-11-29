@@ -66,6 +66,8 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
       /* some bulbs never report "unavailable" when unplugged: a connectivity sensor (such as Home Assistant's Ping) can say it for them */
       const sensor = pm[l.id] && by.get(pm[l.id]);
       if (sensor && l.online && (sensor.state === 'off' || sensor.state === 'unavailable' || sensor.state === 'unknown')) l.online = false;
+      const rp = ramps.get(l.id);
+      if (rp) { l.on = rp.on; if (rp.on) l.bri = rp.bri; }
       return l;
     });
   }
@@ -99,6 +101,61 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
     if (String(s.entity_id).startsWith('binary_sensor.')) return Object.prototype.hasOwnProperty.call(SENSOR_CLASSES, String((s.attributes || {}).device_class || ''));
     return true;
   };
+
+  /* the plain commands */
+  async function direct(id, patch) {
+    if (patch.on === false) {
+      await req('/api/services/light/turn_off', { method: 'POST', body: JSON.stringify(Object.assign({ entity_id: id }, patch.fade > 0 ? { transition: Math.min(30, patch.fade) } : {})) });
+      return;
+    }
+    const data = { entity_id: id };
+    if (patch.fade > 0) data.transition = Math.min(30, patch.fade);
+    if (patch.bri != null) data.brightness_pct = Math.max(1, Math.min(100, Math.round(patch.bri)));
+    if (patch.temp != null) data.color_temp_kelvin = Math.max(1500, Math.min(9000, Math.round(patch.temp)));
+    else if (typeof patch.color === 'string' && /^#[0-9a-f]{6}$/i.test(patch.color)) {
+      const n = parseInt(patch.color.slice(1), 16);
+      data.rgb_color = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    await req('/api/services/light/turn_on', { method: 'POST', body: JSON.stringify(data) });
+  }
+
+  /* software fade, for bulbs whose Home Assistant integration cannot fade: step the brightness up or down */
+  const lastBri = new Map(), ramps = new Map();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function softFade(id, patch, st) {
+    const a = (st && st.attributes) || {}, isOn = !!st && st.state === 'on';
+    const cur = a.brightness != null ? Math.max(1, Math.round((a.brightness / 255) * 100)) : 100;
+    const secs = Math.min(30, patch.fade), n = Math.max(3, Math.min(20, Math.round(secs * 2))), gap = (secs * 1000) / n;
+    const token = {}; ramps.set(id, Object.assign(token, { on: patch.on }));
+    const steps = [];
+    if (patch.on === false) {
+      if (!isOn) { ramps.delete(id); return direct(id, { on: false }); }
+      if (cur > 3) lastBri.set(id, cur);
+      token.bri = lastBri.get(id) || cur;
+      for (let i = 1; i < n; i++) steps.push(Math.round(cur * (1 - i / n)));
+    } else {
+      const target = Math.max(1, Math.min(100, Math.round(patch.bri != null ? patch.bri : (isOn ? cur : (lastBri.get(id) || 100)))));
+      lastBri.set(id, target); token.bri = target;
+      const from = isOn ? cur : 1;
+      for (let i = 0; i <= n; i++) steps.push(Math.max(1, Math.round(from + (target - from) * (i / n))));
+    }
+    const colour = {}; if (patch.on !== false) { if (patch.temp != null) colour.temp = patch.temp; if (patch.color) colour.color = patch.color; }
+    const run = async () => {
+      try {
+        let first = true;
+        for (const pct of steps) {
+          if (ramps.get(id) !== token) return;
+          await direct(id, Object.assign({ on: true, bri: Math.max(1, pct) }, first ? colour : {}));
+          first = false;
+          await sleep(gap);
+        }
+        if (ramps.get(id) !== token) return;
+        if (patch.on === false) await direct(id, { on: false });
+      } catch (e) { /* the next command wins */ }
+      finally { if (ramps.get(id) === token) ramps.delete(id); }
+    };
+    run();
+  }
 
   return {
     name: 'homeassistant',
@@ -232,19 +289,14 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
     },
     async setLight(id, patch) {
       if (!LIGHT_ID.test(String(id))) throw Object.assign(new Error('Not a light'), { status: 400 });
-      if (patch.on === false) {
-        await req('/api/services/light/turn_off', { method: 'POST', body: JSON.stringify(Object.assign({ entity_id: id }, patch.fade > 0 ? { transition: Math.min(30, patch.fade) } : {})) });
-        return;
+      if (patch.fade > 0 && typeof patch.on === 'boolean') {
+        let st = null;
+        try { st = await req('/api/states/' + id); } catch (e) { st = null; }
+        const sf = st && st.attributes ? Number(st.attributes.supported_features) : NaN;
+        /* the bulb says it can fade itself (feature bit 32): let it. Otherwise Kindlewick steps the brightness. */
+        if (!(sf & 32)) return softFade(id, patch, st);
       }
-      const data = { entity_id: id };
-      if (patch.fade > 0) data.transition = Math.min(30, patch.fade);
-      if (patch.bri != null) data.brightness_pct = Math.max(1, Math.min(100, Math.round(patch.bri)));
-      if (patch.temp != null) data.color_temp_kelvin = Math.max(1500, Math.min(9000, Math.round(patch.temp)));
-      else if (typeof patch.color === 'string' && /^#[0-9a-f]{6}$/i.test(patch.color)) {
-        const n = parseInt(patch.color.slice(1), 16);
-        data.rgb_color = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-      }
-      await req('/api/services/light/turn_on', { method: 'POST', body: JSON.stringify(data) });
+      return direct(id, patch);
     },
   };
 }

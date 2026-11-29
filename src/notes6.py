@@ -103,3 +103,7 @@ rep("'9.1.1':{t:'Canadian wording'","'9.2.0':{t:'Light switches and fading',item
 N921=["Lights now fade over 4 seconds by default (it was 2). You can still change it in Settings, Lights and rooms."]
 rep("APP_VERSION='9.2.0'","APP_VERSION='9.2.1'")
 rep("'9.2.0':{t:'Light switches and fading'","'9.2.1':{t:'Longer fade',items:"+_j.dumps(N921)+"},\n  '9.2.0':{t:'Light switches and fading'")
+
+N922=["Fading now works on every bulb. If your bulb can fade itself, Kindlewick lets it. If it can't (many Home Assistant bulb integrations can't), Kindlewick steps the brightness up or down itself over the time you picked."]
+rep("APP_VERSION='9.2.1'","APP_VERSION='9.2.2'")
+rep("'9.2.1':{t:'Longer fade'","'9.2.2':{t:'Fade on every bulb',items:"+_j.dumps(N922)+"},\n  '9.2.1':{t:'Longer fade'")

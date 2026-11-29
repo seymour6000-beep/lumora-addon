@@ -2564,7 +2564,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='9.2.1';
+const APP_VERSION='9.2.2';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4546,6 +4546,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '9.2.2':{t:'Fade on every bulb',items:["Fading now works on every bulb. If your bulb can fade itself, Kindlewick lets it. If it can't (many Home Assistant bulb integrations can't), Kindlewick steps the brightness up or down itself over the time you picked."]},
   '9.2.1':{t:'Longer fade',items:["Lights now fade over 4 seconds by default (it was 2). You can still change it in Settings, Lights and rooms."]},
   '9.2.0':{t:'Light switches and fading',items:["Each light now has its own on/off switch on the card. The bulb picture is just a picture now, so you can't switch a light by accident.", "Lights fade on and fade off. Pick how long in Settings, Lights and rooms (Off, 1, 2, 4 or 8 seconds; 4 by default). It needs a bulb that supports fading in Home Assistant, otherwise the light simply switches."]},
   '9.1.1':{t:'Canadian wording',items:["What to wear now speaks Canadian: toque, mitts, winter boots. A few settings labels now use Canadian spelling too (colour, favourites)."]},

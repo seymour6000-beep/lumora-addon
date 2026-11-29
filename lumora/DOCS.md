@@ -210,3 +210,7 @@ What to wear now uses Canadian wording (toque, mitts, winter boots), and a few l
 ## Kindlewick 9.2
 
 Each light card has its own on/off switch; the bulb picture no longer toggles the light. Lights can fade on and off: choose 1, 2, 4 or 8 seconds (or Off); the default is 4 in Settings, Lights and rooms. Fading is sent to Home Assistant as a transition, so the bulb or its integration must support it.
+
+## Kindlewick 9.2.2
+
+Fading now works on every bulb. A bulb that reports it can fade by itself gets a normal Home Assistant transition. Any other bulb (many integrations cannot fade) is faded by Kindlewick, which steps the brightness up or down over the chosen time and turns the light off at the end.
