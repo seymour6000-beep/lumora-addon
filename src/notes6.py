@@ -91,3 +91,6 @@ N910=["New: What to wear. The weather chip at the top now says what to put on, a
 "Fixed: the sun arc on the Sky page was drawing as a solid black shape since 7.0. It is a dotted arc with a sun dot again."]
 rep("APP_VERSION='9.0.0'","APP_VERSION='9.1.0'")
 rep("'9.0.0':{t:'Kindlewick 9.0'","'9.1.0':{t:'What to wear',items:"+_j.dumps(N910)+"},\n  '9.0.0':{t:'Kindlewick 9.0'")
+N911=["What to wear now speaks Canadian: toque, mitts, winter boots. A few settings labels now use Canadian spelling too (colour, favourites)."]
+rep("APP_VERSION='9.1.0'","APP_VERSION='9.1.1'")
+rep("'9.1.0':{t:'What to wear'","'9.1.1':{t:'Canadian wording',items:"+_j.dumps(N911)+"},\n  '9.1.0':{t:'What to wear'")

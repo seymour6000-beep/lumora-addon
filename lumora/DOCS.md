@@ -202,3 +202,7 @@ Lumora is now Kindlewick, with a new animated flame logo. Only the visible name 
 ## Kindlewick 9.1
 
 New: **What to wear**. The weather chip at the top shows a short suggestion, and the Sky page has a What to wear card with the full list, based on how cold it feels, wind, rain or snow, and the day's temperature swing. Fixed: the sun arc on the Sky page was drawn as a solid black shape since 7.0.
+
+## Kindlewick 9.1.1
+
+What to wear now uses Canadian wording (toque, mitts, winter boots), and a few labels use Canadian spelling (colour, favourites).

@@ -676,7 +676,7 @@ html[data-motion="reduced"] .kw-flame,html[data-motion="reduced"] .kw-core,html[
 <div class="panel"><h3>TV and remote</h3>
   <div class="srow"><label for="sSv">Screensaver when idle</label><select id="sSv" data-set="saverMin"><option value="auto">Automatic (5 minutes on a TV)</option><option value="0">Off</option><option value="2">After 2 minutes</option><option value="5">After 5 minutes</option><option value="10">After 10 minutes</option><option value="30">After 30 minutes</option></select></div>
   <div class="srow"><label for="sTV">TV mode</label><select id="sTV" data-set="tvMode"><option value="auto">Automatic</option><option value="on">On</option><option value="off">Off</option></select></div>
-  <div class="srow"><span>Colored remote buttons</span><button class="sw" role="switch" data-set="remoteKeys" aria-label="Colored remote buttons"><i></i></button></div>
+  <div class="srow"><span>Coloured remote buttons</span><button class="sw" role="switch" data-set="remoteKeys" aria-label="Coloured remote buttons"><i></i></button></div>
   <div class="srow"><span>Show remote help bar</span><button class="sw" role="switch" data-set="tvLegend" aria-label="Show remote help bar"><i></i></button></div>
   <p class="sub">With a TV remote: arrows move, OK selects and Back goes back. On a brightness bar, OK starts adjusting and the left and right arrows change it. Red turns all lights off. Green, Yellow and Blue run the Evening, Movie and Bright scenes.</p>
 </div>
@@ -933,7 +933,7 @@ function buildCard(d){
     '<input class="fader" type="range" min="1" max="100" data-key="r-'+d.id+'"></div>'+
     '<div class="acts"><button class="star" data-key="s-'+d.id+'" aria-pressed="false">'+ICO('star')+'</button><button class="dot" data-key="c-'+d.id+'" aria-expanded="false"></button></div>'+
     '<div class="pal" hidden><div class="palhead"><b>Colour</b><button class="palx" type="button" aria-label="Close">Done</button></div><div class="swatches">'+COLORS.map((c,i)=>'<button class="col" style="background:'+c+'" aria-label="'+COLOR_NAMES[i]+'" data-c="'+c+'"></button>').join('')+'</div>'+
-    '<div class="mrow"><span>Custom color</span><input class="pick" type="color" aria-label="Custom color"></div>'+
+    '<div class="mrow"><span>Custom colour</span><input class="pick" type="color" aria-label="Custom colour"></div>'+
     '<div class="mrow"><span>Warm to cool</span><input class="warm" type="range" min="2200" max="6500" step="100" aria-label="Warm to cool"></div>'+
     '<div class="mrow stack"><span>Turn off in</span><div class="chips">'+[[0,'Never'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(([m,l])=>'<button class="chip" data-m="'+m+'">'+l+'</button>').join('')+'</div></div></div>';
   const cur = ()=>state.find(x=>x.id===d.id);
@@ -976,7 +976,7 @@ function render(){
     const bulb = el.querySelector('.bulb');
     bulb.setAttribute('aria-pressed', String(d.on)); bulb.setAttribute('aria-label', d.name); bulb.disabled = off;
     el.querySelector('.name').textContent = d.name;
-    const st = el.querySelector('.star'); st.setAttribute('aria-pressed', String(!!d.fav)); st.setAttribute('aria-label', (d.fav?'Remove ':'Add ')+d.name+(d.fav?' from favorites':' to favorites'));
+    const st = el.querySelector('.star'); st.setAttribute('aria-pressed', String(!!d.fav)); st.setAttribute('aria-label', (d.fav?'Remove ':'Add ')+d.name+(d.fav?' from favourites':' to favourites'));
     const mins = d.offAt ? Math.max(1,Math.ceil((d.offAt-Date.now())/60000)) : 0;
     el.querySelector('.sub').textContent = (grouped?'':(d.room||'Home')+' · ')+(off ? 'Offline' : d.on ? d.bri+'%' : 'Off');
     el.querySelector('.sub').title = d.on&&!off&&mins ? 'Turns off in '+mins+' min' : '';
@@ -984,7 +984,7 @@ function render(){
     const r = el.querySelector('.fader');
     r.value = d.bri; r.style.setProperty('--v', d.bri+'%'); r.setAttribute('aria-label', d.name+' brightness'); r.disabled = off;
     const dot = el.querySelector('.dot');
-    dot.setAttribute('aria-expanded', String(openColor===d.id)); dot.setAttribute('aria-label','Color and timer for '+d.name); dot.disabled = off;
+    dot.setAttribute('aria-expanded', String(openColor===d.id)); dot.setAttribute('aria-label','Colour and timer for '+d.name); dot.disabled = off;
     el.querySelector('.pal').hidden = openColor!==d.id;
     const pk = el.querySelector('.pick'); pk.value = /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#ffffff';
     el.querySelector('.warm').value = d.temp||3000;
@@ -1107,7 +1107,7 @@ function actText(a){
   switch(a.k){
     case 'light': return a.op==='toggle'?'toggle '+L:a.op==='off'?'turn off '+L:'turn on '+L+(a.mins>0?' for '+a.mins+' min':'');
     case 'bri': return 'set '+L+' to '+a.bri+'%';
-    case 'color': return 'set '+L+' to a custom color';
+    case 'color': return 'set '+L+' to a custom colour';
     case 'scene': return 'run the '+a.name+' scene';
     case 'room': return 'turn '+(a.op==='on'?'on':'off')+' the '+a.room+' lights';
     case 'fadeup': return 'slowly brighten '+L+' over '+a.mins+' min'+(a.bri&&a.bri<100?' to '+a.bri+'%':'');
@@ -1155,7 +1155,7 @@ const TRIG={
 const ACT={
   light:{l:'Turn a light on or off',f:[{n:'id',t:'sel',l:'Light',o:lightOpts,d:'all'},{n:'op',t:'sel',l:'Do',o:[['on','Turn on'],['off','Turn off'],['toggle','Toggle']],d:'on'},{n:'mins',t:'num',l:'Then turn off after (min, 0 = never)',d:0,min:0,max:1440}]},
   bri:{l:'Set brightness',f:[{n:'id',t:'sel',l:'Light',o:lightOpts,d:'all'},{n:'bri',t:'num',l:'Brightness %',d:60,min:1,max:100}]},
-  color:{l:'Set a color',f:[{n:'id',t:'sel',l:'Light',o:lightOpts,d:'all'},{n:'color',t:'color',l:'Color',d:'#ffb35c'}]},
+  color:{l:'Set a colour',f:[{n:'id',t:'sel',l:'Light',o:lightOpts,d:'all'},{n:'color',t:'color',l:'Colour',d:'#ffb35c'}]},
   scene:{l:'Run a scene',f:[{n:'name',t:'sel',l:'Scene',o:sceneOpts}]},
   room:{l:'Turn a room on or off',f:[{n:'room',t:'sel',l:'Room',o:roomOpts},{n:'op',t:'sel',l:'Do',o:ON_OFF,d:'on'}]},
   fadeup:{l:'Slowly brighten (wake-up)',f:[{n:'id',t:'sel',l:'Light',o:lightOpts,d:'all'},{n:'mins',t:'num',l:'Over (min)',d:20,min:0.5,max:120},{n:'bri',t:'num',l:'Up to %',d:80,min:1,max:100}]},
@@ -1994,7 +1994,7 @@ function renderRoomOptions(){
   rooms.forEach(r=>{ const o=document.createElement('option'); o.value=r; o.textContent=r; sel.appendChild(o); });
   sel.value=rooms.includes(v)?v:''; filters.room=sel.value; $('roombtns').hidden=!filters.room; renderRoomScenes();
 }
-[['all','All'],['on','On'],['off','Off'],['offline','Offline'],['fav','Favorites']].forEach(([m,l])=>{
+[['all','All'],['on','On'],['off','Off'],['offline','Offline'],['fav','Favourites']].forEach(([m,l])=>{
   const b=document.createElement('button'); b.className='chip'; b.textContent=l; b.dataset.m=m; b.onclick=()=>{ filters.mode=m; syncFilters(); }; $('modes').appendChild(b);
 });
 function syncGroup(){ const g=$('grpBtn'); if(g) g.setAttribute('aria-pressed',String(isGrouped())); }
@@ -2559,7 +2559,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='9.1.0';
+const APP_VERSION='9.1.1';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4479,10 +4479,10 @@ window.__claudeSplash=function(){
     if(!w||typeof w.feels!=='number') return null;
     const f=w.feels, items=[], wx=[], code=w.code, pop=d?d.pop:0, wind=w.wind||0;
     let head;
-    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Face cover','Mitts','Thermal layers','Insulated boots'); }
-    else if(f<=-15){ head='Very cold'; items.push('Heavy parka','Warm hat','Mitts','Scarf','Insulated boots'); }
-    else if(f<=-5){ head='Cold'; items.push('Winter coat','Hat','Gloves','Scarf'); }
-    else if(f<=2){ head='Chilly'; items.push('Warm coat','Hat','Gloves'); }
+    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Face cover','Mitts','Thermal layers','Insulated winter boots'); }
+    else if(f<=-15){ head='Very cold'; items.push('Heavy parka','Toque','Mitts','Scarf','Insulated winter boots'); }
+    else if(f<=-5){ head='Cold'; items.push('Winter coat','Toque','Gloves','Scarf'); }
+    else if(f<=2){ head='Chilly, bundle up'; items.push('Warm coat','Toque','Gloves'); }
     else if(f<=8){ head='Cool'; items.push('Jacket','Sweater'); }
     else if(f<=14){ head='Mild'; items.push('Light jacket or hoodie'); }
     else if(f<=20){ head='Comfortable'; items.push('Long sleeves','Light layer for later'); }
@@ -4490,9 +4490,9 @@ window.__claudeSplash=function(){
     else if(f<=32){ head='Hot'; items.push('Light, loose clothes','Sun hat','Sunscreen'); }
     else { head='Very hot'; items.push('Light, loose clothes','Sun hat','Sunscreen','Water bottle'); }
     const notes=[];
-    if(SNOW(code)){ const bi=items.indexOf('Insulated boots'); if(bi>=0) items[bi]='Insulated waterproof boots'; else items.push('Waterproof boots'); wx.push('waterproof boots'); notes.push('Snow is falling'); }
+    if(SNOW(code)){ const bi=items.indexOf('Insulated winter boots'); if(bi>=0) items[bi]='Insulated waterproof winter boots'; else items.push('Waterproof boots'); wx.push('waterproof boots'); notes.push('Snow is falling'); }
     else if(ICE(code)){ items.push('Boots with good grip'); wx.push('grippy boots'); notes.push('Freezing rain makes things icy'); }
-    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Waterproof shoes'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
+    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Waterproof footwear'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
     else if(pop>=35){ items.push('Umbrella in your bag'); wx.push('umbrella'); notes.push('Some chance of rain'); }
     if(wind>=35&&f<=20){ items.push('Windproof outer layer'); notes.push('Strong wind'); }
     if(code===45||code===48) notes.push('Foggy: wear something bright if you walk');
@@ -4541,6 +4541,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '9.1.1':{t:'Canadian wording',items:["What to wear now speaks Canadian: toque, mitts, winter boots. A few settings labels now use Canadian spelling too (colour, favourites)."]},
   '9.1.0':{t:'What to wear',items:["New: What to wear. The weather chip at the top now says what to put on, and the Sky page has a What to wear card with the full list. It uses how cold it feels, wind, rain or snow and how much the day warms up or cools down.", "Fixed: the sun arc on the Sky page was drawing as a solid black shape since 7.0. It is a dotted arc with a sun dot again."]},
   '9.0.0':{t:'Kindlewick 9.0',items:["Kindlewick is now Kindlewick. The name shows everywhere you see it: the splash, the browser tab, the install name, alerts and help text. Your data, sign-ins and the Home Assistant add-on stay exactly as they were.", "There is a new logo: a flame on a small stand, and on the splash and sign-in it lights up and flickers softly. It stays still if you turn motion off.", "Fixes: Automation switches now show their on/off state correctly the moment the page opens, and the older backgrounds got a full redraw polish pass.", "Your Home Assistant scenes still start with Kindlewick, because that is how Home Assistant names them. The Google Home and Alexa help text keeps those names so the phrases still work."]},
   '8.6.0':{t:'Lumora 8.6',items:["Every older background has been redrawn. Still ones: richer Soft glow, a faded Dots grid, flowing Contours, a low-poly Triangles that follows your accent colour, a lit Honeycomb, a glowing Circuit board with moving pulses, a finer Blueprint, real Film grain, layered night Mountains with a moon, a sunset with a sun and hills, softer Stripes and Checkerboard.", "Moving ones: Aurora now has stars and soft curtains, Stars twinkle and shoot, Ocean is a moonlit sea, Synthwave has a striped sun and a glowing grid, Spotlight has real beams, Prism turns slowly, Lava lamp and Plasma are fuller, Bokeh is rim-lit, Fog drifts in layers, Nebula has stars.", "Snow now has depth and wind, Rain has splashes and an occasional flash, Fireflies, Embers, Digital rain, Bubbles and Star warp all glow and look brighter."]},

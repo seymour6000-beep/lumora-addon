@@ -6,10 +6,10 @@
     if(!w||typeof w.feels!=='number') return null;
     const f=w.feels, items=[], wx=[], code=w.code, pop=d?d.pop:0, wind=w.wind||0;
     let head;
-    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Face cover','Mitts','Thermal layers','Insulated boots'); }
-    else if(f<=-15){ head='Very cold'; items.push('Heavy parka','Warm hat','Mitts','Scarf','Insulated boots'); }
-    else if(f<=-5){ head='Cold'; items.push('Winter coat','Hat','Gloves','Scarf'); }
-    else if(f<=2){ head='Chilly'; items.push('Warm coat','Hat','Gloves'); }
+    if(f<=-25){ head='Dangerously cold'; items.push('Insulated parka','Face cover','Mitts','Thermal layers','Insulated winter boots'); }
+    else if(f<=-15){ head='Very cold'; items.push('Heavy parka','Toque','Mitts','Scarf','Insulated winter boots'); }
+    else if(f<=-5){ head='Cold'; items.push('Winter coat','Toque','Gloves','Scarf'); }
+    else if(f<=2){ head='Chilly, bundle up'; items.push('Warm coat','Toque','Gloves'); }
     else if(f<=8){ head='Cool'; items.push('Jacket','Sweater'); }
     else if(f<=14){ head='Mild'; items.push('Light jacket or hoodie'); }
     else if(f<=20){ head='Comfortable'; items.push('Long sleeves','Light layer for later'); }
@@ -17,9 +17,9 @@
     else if(f<=32){ head='Hot'; items.push('Light, loose clothes','Sun hat','Sunscreen'); }
     else { head='Very hot'; items.push('Light, loose clothes','Sun hat','Sunscreen','Water bottle'); }
     const notes=[];
-    if(SNOW(code)){ const bi=items.indexOf('Insulated boots'); if(bi>=0) items[bi]='Insulated waterproof boots'; else items.push('Waterproof boots'); wx.push('waterproof boots'); notes.push('Snow is falling'); }
+    if(SNOW(code)){ const bi=items.indexOf('Insulated winter boots'); if(bi>=0) items[bi]='Insulated waterproof winter boots'; else items.push('Waterproof boots'); wx.push('waterproof boots'); notes.push('Snow is falling'); }
     else if(ICE(code)){ items.push('Boots with good grip'); wx.push('grippy boots'); notes.push('Freezing rain makes things icy'); }
-    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Waterproof shoes'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
+    else if(RAIN(code)||pop>=60){ items.push('Rain jacket','Umbrella'); wx.push('rain jacket','umbrella'); if(f<=14) items.push('Waterproof footwear'); notes.push(RAIN(code)?'It is raining':'Rain is likely today'); }
     else if(pop>=35){ items.push('Umbrella in your bag'); wx.push('umbrella'); notes.push('Some chance of rain'); }
     if(wind>=35&&f<=20){ items.push('Windproof outer layer'); notes.push('Strong wind'); }
     if(code===45||code===48) notes.push('Foggy: wear something bright if you walk');
