@@ -144,3 +144,8 @@ rep("'10.0.0':{t:'Hearth'","'10.0.1':{t:'Small fixes',items:"+_j.dumps(N1001)+"}
 N1002=["YouTube alerts now skip Shorts and anything 6 minutes or shorter. You only get a message for videos longer than 6 minutes."]
 rep("APP_VERSION='10.0.1'","APP_VERSION='10.0.2'")
 rep("'10.0.1':{t:'Small fixes'","'10.0.2':{t:'Longer videos only',items:"+_j.dumps(N1002)+"},\n  '10.0.1':{t:'Small fixes'")
+N1003=["Turning lights back on from Alexa (or a wall switch) after a fade-off no longer leaves them at about 5 percent. Kindlewick puts them back to where they were.",
+"Rooms and groups have a timer dropdown (No timer, 5, 10, 15, 30 minutes or 1 hour). Turn a room or group on and it switches itself off when the time is up.",
+"Fixed the “Cannot read properties of null” problem that showed up after tapping a group button."]
+rep("APP_VERSION='10.0.2'","APP_VERSION='10.0.3'")
+rep("'10.0.2':{t:'Longer videos only'","'10.0.3':{t:'Timers and Alexa fix',items:"+_j.dumps(N1003)+"},\n  '10.0.2':{t:'Longer videos only'")

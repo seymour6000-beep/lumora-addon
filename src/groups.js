@@ -3,6 +3,9 @@
 (function(){
   const fadeOn=(d,on)=>(d&&d.on!==on&&settings.fadeSecs>0)?{on,fade:settings.fadeSecs}:{on};
   window.__fadeOn=fadeOn;
+  /* turning a room or group on can start the shared auto-off timer; turning it off clears any timer */
+  window.__grpOnPatch=(d,on)=>{ const p=fadeOn(d,on), m=+settings.roomTimer||0; if(on&&m>0){ p.offAt=Date.now()+m*60000; p.offIn=m; } else if(!on){ p.offAt=null; p.offIn=0; } return p; };
+  document.addEventListener('change',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('tmrsel')) document.querySelectorAll('.tmrsel').forEach(o=>{ if(o!==t) o.value=t.value; }); });
   const gl=d=>Array.isArray(d.groups)?d.groups:[];
   const names=()=>{ const s=new Set(); state.forEach(d=>gl(d).forEach(g=>s.add(g))); return [...s].sort((a,b)=>a.localeCompare(b)); };
   const members=g=>state.filter(d=>gl(d).includes(g));
@@ -16,11 +19,11 @@
       +'<div class="dlgact" id="grpActs"><button class="btn" id="grpAdd" type="button">Add</button><button class="btn primary" id="grpDone" type="button">Done</button></div></div>';
     document.body.appendChild(wrap);
     wrap.addEventListener('mousedown',e=>{ if(e.target===wrap) close(); });
-    wrap.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } if(e.key==='Enter'&&e.target.id==='grpName'){ e.preventDefault(); save(); } });
+    wrap.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } if(e.key==='Enter'&&e.target.id==='grpName'){ e.preventDefault(); saveGrp(); } });
     wrap.querySelector('#grpDone').onclick=close;
     wrap.querySelector('#grpAdd').onclick=()=>showNew(true);
     wrap.querySelector('#grpBack').onclick=()=>showNew(false);
-    wrap.querySelector('#grpSave').onclick=save;
+    wrap.querySelector('#grpSave').onclick=saveGrp;
   }
   function showNew(on){
     wrap.querySelector('#grpNew').hidden=!on; wrap.querySelector('#grpActs').hidden=on; wrap.querySelector('#grpList').hidden=on;
@@ -42,7 +45,7 @@
       row.append(b,x); box.appendChild(row);
     });
   }
-  async function save(){
+  async function saveGrp(){
     const i=wrap.querySelector('#grpName'), err=wrap.querySelector('#grpErr'), n=i.value.replace(/\s+/g,' ').trim();
     if(!n){ err.textContent='Type a name for the group.'; i.focus(); return; }
     const have=names().find(g=>g.toLowerCase()===n.toLowerCase()), name=have||n, d=state.find(x=>x.id===curId); if(!d) return close();
@@ -61,11 +64,11 @@
   };
   async function toggle(g){
     const ds=members(g).filter(d=>d.online!==false); if(!ds.length) return; const on=!ds.every(d=>d.on);
-    await Promise.all(ds.map(d=>adapter.set(d.id,fadeOn(d,on))));
-    state=await adapter.list(); save(); render(); chime(on); log((on?'Turned on':'Turned off')+' the group '+g);
+    await Promise.all(ds.map(d=>adapter.set(d.id,window.__grpOnPatch(d,on))));
+    state=await adapter.list(); save(); render(); chime(on); log((on?'Turned on':'Turned off')+' the group '+g+(on&&settings.roomTimer>0?', off in '+settings.roomTimer+' min':''));
   }
   window.__grpStrip=function(){
-    const box=document.getElementById('groupStrip'); if(!box) return; const all=names(); const sig=JSON.stringify(all.map(g=>[g,members(g).map(d=>d.id+(d.on?1:0)+(d.online===false?'x':''))]));
+    const box=document.getElementById('groupStrip'); if(!box) return; const all=names(); const tr=document.getElementById('grpTmrRow'); if(tr){ tr.hidden=!all.length; const sel=document.getElementById('grpTimer'); if(sel&&sel.value!==String(settings.roomTimer||0)) sel.value=String(settings.roomTimer||0); } const sig=JSON.stringify(all.map(g=>[g,members(g).map(d=>d.id+(d.on?1:0)+(d.online===false?'x':''))]));
     if(box.dataset.sig===sig) return; box.dataset.sig=sig; box.textContent=''; box.hidden=!all.length; if(!all.length) return;
     all.forEach(g=>{ const ms=members(g), live=ms.filter(d=>d.online!==false), on=live.filter(d=>d.on).length;
       const b=document.createElement('button'); b.type='button'; b.className='chip gchip'; b.setAttribute('aria-pressed',String(on>0)); b.disabled=!live.length;

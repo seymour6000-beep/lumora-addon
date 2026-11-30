@@ -239,3 +239,6 @@ Small fixes: no more stray "Transition was skipped" problem entries, and Setting
 
 ## Kindlewick 10.0.2
 YouTube alerts skip Shorts and any video 6 minutes or shorter.
+
+## Kindlewick 10.0.3
+Lights switched on from Alexa after a fade-off return to their old brightness. Rooms and groups have an auto-off timer. Fixed an error when tapping a group button.

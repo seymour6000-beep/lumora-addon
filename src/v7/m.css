@@ -75,3 +75,12 @@ section>h2:first-child::before{content:"";flex:none;align-self:center;width:12px
 @media (max-width:600px){#skyNow>.skytemp{font-size:3.6rem}#skyNow>.skybig{width:72px;height:72px}}
 #wxChip,.wxchip{gap:8px}
 .sunpath{stroke:var(--accent)!important;opacity:.55}
+.tmrsel{font:inherit;min-height:40px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.grptmr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 8px}
+.grptmr label{color:var(--muted);font-size:.9rem}
+.tmrsel{font:inherit;min-height:40px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.grptmr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 8px}
+.grptmr label{color:var(--muted);font-size:.9rem}
+.tmrsel{font:inherit;min-height:40px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.grptmr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 8px}
+.grptmr label{color:var(--muted);font-size:.9rem}

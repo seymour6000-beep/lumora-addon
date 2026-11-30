@@ -124,6 +124,32 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
 
   /* software fade, for bulbs whose Home Assistant integration cannot fade: step the brightness up or down */
   const lastBri = new Map(), ramps = new Map();
+  /* A light that was faded off can be left remembering a very low level. If something else (Alexa, a wall switch) turns it back on at that low level, put it back where it was. */
+  const faded = new Map();
+  const pctOf = (st) => { const b = st && st.attributes && st.attributes.brightness; return b != null ? Math.max(1, Math.round((b / 255) * 100)) : null; };
+  let guarding = false;
+  async function guardTick() {
+    if (guarding || !faded.size) return;
+    guarding = true;
+    try {
+      const states = await req('/api/states');
+      if (!Array.isArray(states)) return;
+      for (const st of states) {
+        const f = st && faded.get(st.entity_id);
+        if (!f) continue;
+        if (Date.now() - f.at > 86400000) { faded.delete(st.entity_id); continue; }
+        if (st.state !== 'on' || ramps.has(st.entity_id)) continue;
+        const cur = pctOf(st);
+        faded.delete(st.entity_id);
+        if (cur != null && cur <= 10 && f.bri >= cur + 15) {
+          const c = lastCol.get(st.entity_id) || {};
+          try { await direct(st.entity_id, Object.assign({ on: true, bri: f.bri, fade: 1 }, c)); } catch (e) { /* try again next time it is switched on */ }
+        }
+      }
+    } catch (e) { /* Home Assistant is busy: next tick */ }
+    finally { guarding = false; }
+  }
+  const guardTimer = setInterval(guardTick, 1500); if (guardTimer.unref) guardTimer.unref();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function softFade(id, patch, st) {
     const a = (st && st.attributes) || {}, isOn = !!st && st.state === 'on';
@@ -158,7 +184,7 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
           await sleep(70);
         }
         if (ramps.get(id) !== token) return;
-        if (patch.on === false) await direct(id, { on: false });
+        if (patch.on === false) { await direct(id, { on: false }); const lv = lastBri.get(id); if (lv && lv > 10) faded.set(id, { bri: lv, at: Date.now() }); }
         else await direct(id, { on: true, bri: to });
       } catch (e) { /* the next command wins */ }
       finally { if (ramps.get(id) === token) ramps.delete(id); }
@@ -298,12 +324,14 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
     },
     async setLight(id, patch) {
       if (!LIGHT_ID.test(String(id))) throw Object.assign(new Error('Not a light'), { status: 400 });
+      if (patch.on === true || patch.bri != null) faded.delete(id);
       if (patch.fade > 0 && typeof patch.on === 'boolean') {
         let st = null;
         try { st = await req('/api/states/' + id); } catch (e) { st = null; }
         const sf = st && st.attributes ? Number(st.attributes.supported_features) : NaN;
         /* the bulb says it can fade itself (feature bit 32): let it. Otherwise Kindlewick steps the brightness. */
         if (!(sf & 32)) return softFade(id, patch, st);
+        if (patch.on === false) { const lv = pctOf(st); if (st && st.state === 'on' && lv && lv > 10) faded.set(id, { bri: lv, at: Date.now() }); }
       }
       return direct(id, patch);
     },
