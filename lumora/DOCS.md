@@ -236,3 +236,6 @@ A warmer look across the app: new palettes, Fraunces and Nunito type, rounded sh
 
 ## Kindlewick 10.0.1
 Small fixes: no more stray "Transition was skipped" problem entries, and Settings, Health now shows where a background error happened.
+
+## Kindlewick 10.0.2
+YouTube alerts skip Shorts and any video 6 minutes or shorter.

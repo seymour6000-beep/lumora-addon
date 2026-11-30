@@ -141,3 +141,6 @@ N1001=["Fixed a stray “Transition was skipped” message that could show up un
 "When a background step fails, Settings, Health now shows where it happened, so odd errors can be tracked down."]
 rep("APP_VERSION='10.0.0'","APP_VERSION='10.0.1'")
 rep("'10.0.0':{t:'Hearth'","'10.0.1':{t:'Small fixes',items:"+_j.dumps(N1001)+"},\n  '10.0.0':{t:'Hearth'")
+N1002=["YouTube alerts now skip Shorts and anything 6 minutes or shorter. You only get a message for videos longer than 6 minutes."]
+rep("APP_VERSION='10.0.1'","APP_VERSION='10.0.2'")
+rep("'10.0.1':{t:'Small fixes'","'10.0.2':{t:'Longer videos only',items:"+_j.dumps(N1002)+"},\n  '10.0.1':{t:'Small fixes'")

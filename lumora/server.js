@@ -290,6 +290,23 @@ function createApp(userConfig = {}) {
     }
     return { name, videos: videos.slice(0, 6) };
   }
+  /* The channel feed has no running time, so each new video's page is read once for it. Shorts and anything under 6 minutes are left out. */
+  const ytLen = new Map(), YT_MIN_SECS = 360;
+  function lengthFrom(html) { const m = String(html).match(/"lengthSeconds":"(\d+)"/); return m ? Number(m[1]) : null; }
+  async function ytSeconds(id) {
+    if (ytLen.has(id)) return ytLen.get(id);
+    try {
+      const r = await fetch('https://www.youtube.com/watch?v=' + id, { signal: AbortSignal.timeout(9000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Kindlewick/' + VERSION + ')', 'Accept-Language': 'en', Cookie: 'CONSENT=YES+1; SOCS=CAI' } });
+      if (!r.ok) return null;
+      const n = lengthFrom(await r.text());
+      if (n !== null) { ytLen.set(id, n); if (ytLen.size > 500) ytLen.delete(ytLen.keys().next().value); }
+      return n;
+    } catch (e) { return null; }
+  }
+  async function onlyLong(videos) {
+    const lens = await Promise.all(videos.map((v) => ytSeconds(v.id)));
+    return videos.map((v, i) => ({ ...v, seconds: lens[i] })).filter((v) => v.seconds !== null && v.seconds > YT_MIN_SECS);
+  }
   async function ytChannel(h) {
     const id = await ytResolve(h);
     const c = ytCache.get(id);
@@ -298,6 +315,7 @@ function createApp(userConfig = {}) {
       const r = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + id, { signal: AbortSignal.timeout(9000), headers: { 'User-Agent': 'Kindlewick/' + VERSION } });
       if (!r.ok) throw new Error('yt feed status ' + r.status);
       const data = { handle: h, id, ...parseYt(await r.text()) };
+      data.videos = await onlyLong(data.videos);
       ytCache.set(id, { at: Date.now(), data });
       return data;
     } catch (e) { if (c) return c.data; throw e; }
