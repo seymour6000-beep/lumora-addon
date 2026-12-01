@@ -1,6 +1,6 @@
 'use strict';
 /* Talks to Home Assistant's REST API (https://developers.home-assistant.io/docs/api/rest/).
-   Any light Home Assistant can see (Lepro, Hue, LIFX, Govee, ...) shows up in Kindlewick through this. */
+   Any light Home Assistant can see (Lepro, Hue, LIFX, Govee, ...) shows up in Harbour through this. */
 
 const LIGHT_ID = /^light\.[a-z0-9_]{1,100}$/;
 const CAMERA_ID = /^camera\.[a-z0-9_]{1,100}$/;
@@ -330,7 +330,7 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
         let st = null;
         try { st = await req('/api/states/' + id); } catch (e) { st = null; }
         const sf = st && st.attributes ? Number(st.attributes.supported_features) : NaN;
-        /* the bulb says it can fade itself (feature bit 32): let it. Otherwise Kindlewick steps the brightness. */
+        /* the bulb says it can fade itself (feature bit 32): let it. Otherwise Harbour steps the brightness. */
         if (!(sf & 32)) return softFade(id, patch, st);
         if (patch.on === false) { const lv = pctOf(st); if (st && st.state === 'on' && lv && lv > 10) faded.set(id, { bri: lv, at: Date.now() }); }
       }

@@ -260,3 +260,18 @@ The start-up sound is quieter.
 - "Off in N min" countdown on lights and groups with a timer.
 - New Christmas look and calmer pop-ups.
 - New Screen resolution setting: Automatic, 1080p, 1440p, 4K, 8K.
+
+## Harbour 11.0
+
+Kindlewick is now **Harbour**. Only the visible name changed: the add-on slug (`lumora`), your saved data, sign-ins and the Home Assistant scene names (which start with "Lumora") are untouched, so the update installs over your existing copy. Authenticator apps you already set up keep working; new two-step setups show "Harbour".
+
+- **New look:** a lighthouse logo, Bricolage Grotesque and Inter fonts, and the new Harbour design. On first open Harbour picks the Harbour design (or Sea glass if your device is in light mode). You can switch back any time in Settings, Home and look.
+- **Upgraded dock:** one glass shelf with an All lights off button, what's playing, the time, the temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! during a weather warning. On phones the extras are hidden so the icons still fit on one row.
+- **24 designs:** new ones are Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. Kindlewick's are kept, plus Midnight glass, Hearth and Snowy Christmas. **Follow my device** switches between your last light and dark design.
+- **Seasons:** besides Christmas, Valentine's (Feb 10–14), St. Patrick's (Mar 14–17), Easter (Good Friday to Easter Monday), Canada Day (Jun 28–Jul 1) and Halloween (Oct 24–31) change the accent colours by themselves, and New Year's Eve and Day turn them gold. Turning the Christmas theme off turns these off too.
+- **10 new backgrounds:** Fundy tides, Lighthouse beam, Northern lights curtain, Sea glass, Falling maple leaves, Rain on the window, Frost crystals, Snow globe, Harbour at night and Crackling fireplace.
+- **Snooze** pop-up alerts and beeps from the bell (1 hour, 4 hours, until 7 am). Phone alerts still go out.
+- Sounds play at 40% of your volume from 10 pm to 7 am.
+- Ctrl+K finds settings as well as pages, scenes and lights.
+
+The Windows and TV apps still show their old names until they are updated. The front-end changes live in `src/harbour/` (`apply.py` turns the 10.3 page into Harbour).

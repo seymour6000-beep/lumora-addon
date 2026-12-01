@@ -1,4 +1,4 @@
-/* Kindlewick light effects: the shared recipe book.
+/* Harbour light effects: the shared recipe book.
    The server uses it to run effects on real lights, and the app uses it for the preview and for demo mode.
    An effect is a small object: { k: 'candle', speed: 1, colors: ['#ff0000'], style: 'fade', bri: 80 }.
    make(spec) gives a run with step() -> { patch: { bri, color, fade }, wait: milliseconds }.
