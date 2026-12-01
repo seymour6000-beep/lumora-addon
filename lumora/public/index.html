@@ -1601,7 +1601,7 @@ function bootSound(){
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended'){ actx.resume(); if(actx.state==='suspended') return false; }
     bootPlayed=true;
-    const c=actx, bus=soundBus(), t=c.currentTime+.03, vol=Math.max(.0002,settings.volume/100);
+    const c=actx, bus=soundBus(), t=c.currentTime+.03, vol=Math.max(.0002,settings.volume/100*.45);
     const note=(f,start,peak,hold,decay)=>{
       [[1,'sine',1],[2.002,'sine',.18],[.5,'sine',.25]].forEach(([m,type,lv])=>{
         const o=c.createOscillator(), g=c.createGain(), s=t+start, p=Math.max(.0002,peak*lv*vol);
@@ -2628,7 +2628,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='10.2.0';
+const APP_VERSION='10.2.1';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4938,6 +4938,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '10.2.1':{t:'Quieter start-up',items:["The start-up sound is quieter."]},
   '10.2.0':{t:'Smoother effects',items:["Light effects are much smoother. Colours and brightness now glide a little at a time, about five times a second, instead of jumping from one to the next.", "Candle and Fireplace flicker more softly, and Breathe is slower and gentler.", "New start-up sound: a short music-box run with a few fireside crackles. In Settings, under Pop-ups and sound, you can play it or switch back to the old Soft swell."]},
   '10.1.1':{t:'Effects button',items:["The Effects button now sits right beside the Group button on each light."]},
   '10.1.0':{t:'Light effects',items:["Light effects. Every light has an Effects button. Pick Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twinkle, Rainbow or Party, or one of the Christmas ones: Christmas, Candy cane and Snowy night.", "Make your own: choose up to four colours and a style (fade, jump, twinkle or breathe). You can set the speed and brightness for any effect.", "Effects keep running on the server, even with this page closed. Turning the light on or off, or moving its slider, ends the effect.", "Effects change colour gently and never flash quickly."]},

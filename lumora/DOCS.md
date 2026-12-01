@@ -251,3 +251,6 @@ The Effects button sits beside the Group button on each light.
 
 ## Kindlewick 10.2
 Smoother light effects (colours glide about five times a second) and a new music-box start-up sound, with Soft swell still available in Settings.
+
+## Kindlewick 10.2.1
+The start-up sound is quieter.

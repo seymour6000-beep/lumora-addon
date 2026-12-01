@@ -120,7 +120,7 @@ function bootSound(){
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended'){ actx.resume(); if(actx.state==='suspended') return false; }
     bootPlayed=true;
-    const c=actx, bus=soundBus(), t=c.currentTime+.03, vol=Math.max(.0002,settings.volume/100);
+    const c=actx, bus=soundBus(), t=c.currentTime+.03, vol=Math.max(.0002,settings.volume/100*.45);
     const note=(f,start,peak,hold,decay)=>{
       [[1,'sine',1],[2.002,'sine',.18],[.5,'sine',.25]].forEach(([m,type,lv])=>{
         const o=c.createOscillator(), g=c.createGain(), s=t+start, p=Math.max(.0002,peak*lv*vol);
