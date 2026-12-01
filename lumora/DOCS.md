@@ -245,3 +245,6 @@ Lights switched on from Alexa after a fade-off return to their old brightness. R
 
 ## Kindlewick 10.1
 Light effects: presets (Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twinkle, Rainbow, Party), Christmas presets (Christmas, Candy cane, Snowy night) and a custom effect. They run on the server and stop when the light is turned on, off or dimmed by hand.
+
+## Kindlewick 10.1.1
+The Effects button sits beside the Group button on each light.

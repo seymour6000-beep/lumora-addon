@@ -155,3 +155,6 @@ N1010=["Light effects. Every light has an Effects button. Pick Candle, Fireplace
 "Effects change colour gently and never flash quickly."]
 rep("APP_VERSION='10.0.3'","APP_VERSION='10.1.0'")
 rep("'10.0.3':{t:'Timers and Alexa fix'","'10.1.0':{t:'Light effects',items:"+_j.dumps(N1010)+"},\n  '10.0.3':{t:'Timers and Alexa fix'")
+N1011=["The Effects button now sits right beside the Group button on each light."]
+rep("APP_VERSION='10.1.0'","APP_VERSION='10.1.1'")
+rep("'10.1.0':{t:'Light effects'","'10.1.1':{t:'Effects button',items:"+_j.dumps(N1011)+"},\n  '10.1.0':{t:'Light effects'")
