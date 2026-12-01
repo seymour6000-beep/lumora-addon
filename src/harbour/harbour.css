@@ -105,3 +105,9 @@ html[data-tv="1"]{--dockh:220px}
 html[data-tv="1"] .legend{bottom:150px}
 .legend{bottom:calc(var(--dockh) - 8px)}
 
+/* the lighthouse is its own tile: no badge behind it */
+.brand .mark,.dock .brand .mark,.brand.big .mark,.splash .mark,.gate .brand .mark{background:none!important;box-shadow:none!important;border-radius:0!important;color:inherit;overflow:visible}
+.brand .mark svg,.dock .brand .mark svg,.mark svg{width:100%!important;height:100%!important;display:block}
+.dock .brand .mark{width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.brand .mark{width:38px;height:38px}
+.brand.big .mark,.splash .mark{width:108px;height:108px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.5)) drop-shadow(0 0 40px color-mix(in srgb,#f6c27a 35%,transparent))}

@@ -284,3 +284,8 @@ The Windows and TV apps still show their old names until they are updated. The f
 - Fixed: on a TV the remote help bar sat on top of the dock and the bottom of each page was hidden behind it.
 - The page opens in Harbour colours straight away instead of flashing the old ones.
 - The Windows app has the lighthouse icon on the taskbar, Start menu, tray and its sign-in screen. It updates itself once GitHub has built it (about 10 minutes).
+
+## Harbour 11.0.2
+
+- **HD logo:** a more detailed lighthouse with a glowing lamp, light beams, a night sky, a rock and waves. It is drawn as a vector, so it stays sharp at any size, from the header to a 4K TV. The home-screen icons, the Windows taskbar and Start menu icon (up to 256 × 256) and the Windows app's own window icon (1024 × 1024) are all made from it. The browser tab and the smallest taskbar sizes use a simpler lighthouse so they stay clear.
+- Fixed: the logo sat small inside Kindlewick's old orange badge. It now shows full size on the start-up screen, sign-in and top bar.

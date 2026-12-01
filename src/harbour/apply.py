@@ -19,19 +19,7 @@ def rep(a, b, cnt=1):
 s = s.replace('KindlewickTV', '\x00TV\x00').replace('Kindlewick', 'Harbour').replace('\x00TV\x00', 'KindlewickTV')
 
 # 2. lighthouse logo (ids must look like k9 + one letter for the brand code)
-LOGO = ('<svg viewBox="0 0 64 64" aria-hidden="true"><defs>'
-        '<linearGradient id="k9t" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#1f3a52"/><stop offset="1" stop-color="#0a141d"/></linearGradient>'
-        '<linearGradient id="k9b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c27a" stop-opacity=".0"/><stop offset="1" stop-color="#f6c27a" stop-opacity=".75"/></linearGradient>'
-        '<linearGradient id="k9w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd8df"/></linearGradient></defs>'
-        '<rect width="64" height="64" rx="18" fill="url(#k9t)"/>'
-        '<path d="M34 20 L62 12 L62 28 Z" fill="url(#k9b)"/>'
-        '<path d="M26 18h12l3 30H23z" fill="url(#k9w)"/>'
-        '<path d="M24.6 30h14.8l.6 6H24z" fill="#e0a458"/>'
-        '<rect x="25" y="12" width="14" height="7" rx="2" fill="#e0a458"/>'
-        '<path d="M24 12l8-6 8 6z" fill="#c9873e"/>'
-        '<circle cx="32" cy="15.5" r="2.2" fill="#fff4d6"/>'
-        '<path d="M10 52c4-3 8-3 12 0s8 3 12 0 8-3 12 0 6 2 8 1" stroke="#5cc2b6" stroke-width="3" fill="none" stroke-linecap="round"/>'
-        '</svg>')
+LOGO = rd('logo-hd.svg').strip().replace(' xmlns="http://www.w3.org/2000/svg"', '')
 m = re.search(r"const LOGO='<svg.*?</svg>';", s, flags=re.S)
 assert m, 'LOGO'
 s = s[:m.start()] + "const LOGO='" + LOGO + "';" + s[m.end():]
@@ -40,7 +28,7 @@ import urllib.parse
 m = re.search(r'<link rel="icon" type="image/svg\+xml" href="data:image/svg\+xml,[^"]*">', s)
 assert m, 'favicon'
 svg = LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-s = s[:m.start()] + '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(svg, safe='') + '">' + s[m.end():]
+s = s[:m.start()] + '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(rd('logo-small.svg').strip(), safe='') + '">' + s[m.end():]
 s = s.replace('<meta name="theme-color" content="#0f2f33">', '<meta name="theme-color" content="#0e1a24">')
 open(os.path.join(here, 'logo.svg'), 'w').write(svg)
 
@@ -75,7 +63,7 @@ i = s.rfind('</script>\n</body>'); assert i > 0
 s = s[:i] + rd('harbour.js') + s[i:]
 
 # 8. version and What's new
-rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.0.1';")
+rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.0.2';")
 notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the Bricolage Grotesque and Inter fonts. Your lights, routines, settings, sign-ins and Home Assistant scenes are all kept.",
          "The dock is one glass shelf now. It has an All lights off button, shows what music is playing and shows the time, temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! when there is a weather warning.",
          "Eight new designs: Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. The Kindlewick designs are still there, plus Midnight glass, Hearth and Snowy Christmas.",
@@ -86,7 +74,7 @@ notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the 
          "Sounds are quieter from 10 pm to 7 am.",
          "Ctrl+K now finds settings too."]
 fixes = ["Picking a design while Follow my device is on now sticks, and is kept for that time of day.","Turning Christmas off no longer keeps the other seasons off.","Nocturne has its own navy look again instead of matching Hearth.","On a TV the remote help bar no longer covers the dock.","The Windows app has the lighthouse icon."]
-rep("  '10.3.0':{t:", "  '11.0.1':{t:'Harbour fixes',items:" + json.dumps(fixes) + "},\n  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
+rep("  '10.3.0':{t:", "  '11.0.2':{t:'HD logo',items:[\"A new, more detailed lighthouse logo: a glowing lamp, light beams, a night sky and waves, sharp on big screens and 4K TVs. The app icons and the Windows taskbar icon use it too.\"]},\n  '11.0.1':{t:'Harbour fixes',items:" + json.dumps(fixes) + "},\n  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
 
 open(out, 'w', encoding='utf-8').write(s)
 print('Harbour written:', out, len(s), 'bytes')
