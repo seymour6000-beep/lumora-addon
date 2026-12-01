@@ -166,3 +166,10 @@ rep("'10.1.1':{t:'Effects button'","'10.2.0':{t:'Smoother effects',items:"+_j.du
 N1021=["The start-up sound is quieter."]
 rep("APP_VERSION='10.2.0'","APP_VERSION='10.2.1'")
 rep("'10.2.0':{t:'Smoother effects'","'10.2.1':{t:'Quieter start-up',items:"+_j.dumps(N1021)+"},\n  '10.2.0':{t:'Smoother effects'")
+N1030=["New Screen resolution setting (Settings): Automatic, 1080p, 1440p, 4K or 8K. It scales the whole app so it fills big screens instead of sitting small in the middle. Automatic picks a size from your screen.",
+"Effects now remember how the light looked before. Turn a light off while an effect is running and it comes back on in its normal colour and brightness, not the effect's. The same goes for stopping the effect.",
+"You can now see the timer. Lights show “Off in 8 min” while an auto-off timer runs, and group buttons show the time left too.",
+"A new Christmas look: a pine garland with bows and twinkling lights across the top, softer falling snow, a Santa hat on the logo, and “Merry Christmas” on the big days.",
+"Pop-up messages are easier to read, with a calmer card that matches the rest of the app."]
+rep("APP_VERSION='10.2.1'","APP_VERSION='10.3.0'")
+rep("'10.2.1':{t:'Quieter start-up'","'10.3.0':{t:'Back to normal, and a new Christmas',items:"+_j.dumps(N1030)+"},\n  '10.2.1':{t:'Quieter start-up'")

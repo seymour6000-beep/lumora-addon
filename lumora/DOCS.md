@@ -254,3 +254,9 @@ Smoother light effects (colours glide about five times a second) and a new music
 
 ## Kindlewick 10.2.1
 The start-up sound is quieter.
+
+## Kindlewick 10.3
+- Effects return the light to its normal look when turned off or stopped.
+- "Off in N min" countdown on lights and groups with a timer.
+- New Christmas look and calmer pop-ups.
+- New Screen resolution setting: Automatic, 1080p, 1440p, 4K, 8K.

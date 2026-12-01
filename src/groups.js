@@ -68,11 +68,12 @@
     state=await adapter.list(); save(); render(); chime(on); log((on?'Turned on':'Turned off')+' the group '+g+(on&&settings.roomTimer>0?', off in '+settings.roomTimer+' min':''));
   }
   window.__grpStrip=function(){
-    const box=document.getElementById('groupStrip'); if(!box) return; const all=names(); const tr=document.getElementById('grpTmrRow'); if(tr){ tr.hidden=!all.length; const sel=document.getElementById('grpTimer'); if(sel&&sel.value!==String(settings.roomTimer||0)) sel.value=String(settings.roomTimer||0); } const sig=JSON.stringify(all.map(g=>[g,members(g).map(d=>d.id+(d.on?1:0)+(d.online===false?'x':''))]));
+    const box=document.getElementById('groupStrip'); if(!box) return; const all=names(); const tr=document.getElementById('grpTmrRow'); if(tr){ tr.hidden=!all.length; const sel=document.getElementById('grpTimer'); if(sel&&sel.value!==String(settings.roomTimer||0)) sel.value=String(settings.roomTimer||0); } const tl=gn=>{ const at=Math.max(0,...members(gn).filter(d=>d.on&&d.offAt).map(d=>d.offAt)); return at>Date.now()?at:0; }; const tmin=gn=>{ const at=tl(gn); return at?Math.max(1,Math.ceil((at-Date.now())/60000)):0; };
+    const sig=JSON.stringify(all.map(g=>[g,tmin(g),members(g).map(d=>d.id+(d.on?1:0)+(d.online===false?'x':''))]));
     if(box.dataset.sig===sig) return; box.dataset.sig=sig; box.textContent=''; box.hidden=!all.length; if(!all.length) return;
     all.forEach(g=>{ const ms=members(g), live=ms.filter(d=>d.online!==false), on=live.filter(d=>d.on).length;
       const b=document.createElement('button'); b.type='button'; b.className='chip gchip'; b.setAttribute('aria-pressed',String(on>0)); b.disabled=!live.length;
-      b.textContent=g+' · '+on+'/'+ms.length; b.title=(on===live.length?'Turn off ':'Turn on ')+'every light in '+g; b.onclick=()=>toggle(g); box.appendChild(b); });
+      b.textContent=g+' · '+on+'/'+ms.length+(tmin(g)?' · off in '+tmin(g)+' min':''); b.title=(on===live.length?'Turn off ':'Turn on ')+'every light in '+g; b.onclick=()=>toggle(g); box.appendChild(b); });
   };
 })();
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='sBootTry'&&window.__bootTry) window.__bootTry(); });

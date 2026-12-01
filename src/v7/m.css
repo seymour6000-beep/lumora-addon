@@ -110,3 +110,23 @@ section>h2:first-child::before{content:"";flex:none;align-self:center;width:12px
 .fxnote{margin-top:12px!important;font-size:.8rem}
 .lt .acts{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-width:0;max-width:100%}
 .lt .acts .grpbtn,.lt .acts .fxbtn{margin:2px 0 0;min-width:0;flex:0 1 auto}
+/* Christmas, Hearth style */
+:root[data-season="xmas"] body{background:radial-gradient(900px 520px at 8% -8%,rgba(226,58,70,.24),transparent 62%),radial-gradient(820px 520px at 100% 4%,rgba(52,160,100,.22),transparent 60%),radial-gradient(700px 400px at 50% 112%,rgba(255,198,92,.16),transparent 70%),var(--bg)}
+:root[data-season="xmas"] section>h2:first-child::before{content:"✦";width:auto;height:auto;background:none;box-shadow:none;border-radius:0;transform:none;color:var(--accent2);font-size:.85em;text-shadow:0 0 12px color-mix(in srgb,var(--accent2) 70%,transparent)}
+:root[data-season="xmas"] .brand .mark{position:relative;overflow:visible}
+:root[data-season="xmas"] .brand .mark::after{content:"";position:absolute;left:34%;top:-44%;width:78%;height:62%;transform:rotate(12deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M3 27C6 8 18 2 30 3 27 12 33 20 38 27Z' fill='%23d9323f'/%3E%3Crect x='1.5' y='23' width='38' height='6.5' rx='3.2' fill='%23fff7ee'/%3E%3Ccircle cx='31' cy='4' r='4.6' fill='%23fff7ee'/%3E%3C/svg%3E") center/contain no-repeat;z-index:3}
+:root[data-season="xmas"] .brand.big .mark::after,:root[data-season="xmas"] .splash .mark::after{left:30%;top:-40%}
+/* pop-up messages: calm cards that match the rest of the app */
+.toast{background:var(--raise)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-left:4px solid var(--accent)!important;border-radius:var(--r)!important}
+.toast .tmsg,.toast .tsub{display:block}
+.toast .tmsg{font-weight:700;color:var(--ink)}
+.toast .tsub{color:var(--muted)!important;margin-top:4px}
+.toast ol,.toast li{color:var(--ink)!important}
+.toast .ticon{color:var(--accent)}
+.toast .x{color:var(--muted)}
+.lt .tmrb{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent2) 22%,transparent);color:var(--ink);font:700 .72rem var(--fb);white-space:nowrap}
+.lt .tmrb::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--accent2);border-top-color:transparent;animation:tmrspin 2s linear infinite}
+@keyframes tmrspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lt .tmrb::before{animation:none}}
+.lt .acts{flex-wrap:wrap!important}
+.lt:has(.tmrb) .tbadge{display:none}

@@ -43,3 +43,14 @@ function scan(n){ if(n.nodeType!==1) return; fix(n); const k=n.querySelectorAll?
 function start(){ scan(document.body); new MutationObserver(ms=>{ for(const m of ms){ m.addedNodes.forEach(scan); if(m.type==='characterData'&&m.target.parentNode) { const p=m.target.parentNode; if(p.dataset) delete p.dataset.hth; fix(p);} } }).observe(document.body,{childList:true,subtree:true,characterData:true}); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
+// Screen resolution: scales the whole UI for big displays and sharpens canvases
+(function(){
+const ST={'1080':1,'1440':1.333,'2160':2,'4320':4};
+function mode(){ try{ return (typeof settings!=='undefined'&&settings.res)||'auto'; }catch(e){ return 'auto'; } }
+function factor(){ const m=mode(); if(ST[m]) return ST[m]; const w=innerWidth; return w>=2400? Math.min(4,Math.round(w/1920*4)/4) : 1; }
+function apply(){ const f=factor(), r=document.documentElement; r.style.zoom=f===1?'':String(f); r.dataset.res=mode(); window.__dpr=Math.min(4,Math.max(1,(devicePixelRatio||1)*f)); }
+window.__resApply=apply;
+addEventListener('resize',apply); document.addEventListener('change',e=>{ if(e.target&&e.target.id==='sRes') setTimeout(()=>{apply(); addEventListener&&dispatchEvent(new Event('resize'));},60); });
+setInterval(()=>{ if(document.documentElement.dataset.res!==mode()) apply(); },1000);
+apply();
+})();

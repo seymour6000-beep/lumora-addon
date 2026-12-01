@@ -6,13 +6,14 @@
   function hero(){
     const d=new Date(), h=d.getHours(), m=d.getMinutes();
     const g=h<5?'Still up?':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Good night';
+    const xm=root.dataset.season==='xmas'&&d.getMonth()===11; const g2=xm&&d.getDate()===24?'Merry Christmas Eve':xm&&d.getDate()===25?'Merry Christmas':g;
     const el=$('hClock'); if(!el) return;
     const t=settings.timeFormat==='24'?pad(h)+':'+pad(m):((h%12)||12)+':'+pad(m)+'<small>'+(h<12?'AM':'PM')+'</small>';
     if(el.dataset.k!==t){ el.dataset.k=t; el.innerHTML=t; }
     const dt=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
     if($('hDate').textContent!==dt) $('hDate').textContent=dt;
     const gr=$('greet'); const who=(typeof user!=='undefined'&&user&&user.name)?', '+String(user.name).split(' ')[0]:'';
-    const gt=g+who; if(gr.textContent!==gt) gr.textContent=gt;
+    const gt=g2+who; if(gr.textContent!==gt) gr.textContent=gt;
   }
   /* extra "at a glance" chips under the clock: weather, sun countdown, week/day, lights */
   /* Canadian (Nova Scotia) holidays, worked out here so no lookup is needed */

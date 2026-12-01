@@ -500,14 +500,25 @@ function createApp(userConfig = {}) {
   const fxFile = path.join(cfg.dataDir, 'effects.json');
   const fxSpecs = store.read(fxFile, {}), fxRun = new Map();
   const fxSave = () => { try { store.write(fxFile, fxSpecs); } catch (e) { /* ignore */ } };
+  /* what a light looked like before its effect, so turning it off (or stopping the effect) puts it back to normal */
+  const fxPreFile = path.join(cfg.dataDir, 'effects-pre.json');
+  const fxStore = store.read(fxPreFile, { pre: {}, pend: {} });
+  if (!fxStore.pre) fxStore.pre = {}; if (!fxStore.pend) fxStore.pend = {};
+  const fxPre = fxStore.pre, fxPend = fxStore.pend;
+  const fxSaveAll = () => { try { store.write(fxPreFile, fxStore); } catch (e) { /* ignore */ } };
+  const normalLook = (p) => (!p ? {} : p.temp && !p.color ? { temp: p.temp, bri: p.bri } : { color: p.color, bri: p.bri });
+  const isPlain = (patch) => patch.bri == null && patch.color == null && patch.temp == null;
   const rawSet = ha ? ha.setLight.bind(ha) : null;
   function fxStop(id, forget = true) {
     const r = fxRun.get(id); if (r) { r.stop = true; clearTimeout(r.timer); fxRun.delete(id); }
     if (forget && fxSpecs[id]) { delete fxSpecs[id]; fxSave(); }
   }
   const FX_TICK = 200;
-  function fxStart(id, spec) {
+  async function fxStart(id, spec) {
     const clean = FX.clean(spec); if (!clean || !ha) return null;
+    if (!fxSpecs[id] && !fxRun.has(id)) {
+      try { const st = (await ha.states([id]))[id]; if (st) { fxStore.pre[id] = { on: !!st.on, bri: st.bri, color: st.color || null, temp: st.temp || null }; delete fxStore.pend[id]; fxSaveAll(); } } catch (e) { /* no snapshot: the light keeps its last effect colour */ }
+    }
     fxStop(id, false); fxSpecs[id] = clean; fxSave();
     const run = { stop: false, p: FX.player(clean), fails: 0, timer: null };
     fxRun.set(id, run);
@@ -526,7 +537,27 @@ function createApp(userConfig = {}) {
   }
   if (ha) {
     /* any other command to a light (the app, a schedule, a sleep fade) ends its effect */
-    ha.setLight = (id, patch) => { fxStop(id); return rawSet(id, patch); };
+    ha.setLight = (id, patch) => {
+      const running = !!fxSpecs[id] || fxRun.has(id), pre = fxPre[id];
+      if (running) {
+        fxStop(id);
+        if (patch.on === false) { if (pre) fxPend[id] = pre; delete fxPre[id]; if (ha.forgetFaded) ha.forgetFaded(id); fxSaveAll(); }
+        else if (patch.on === true && isPlain(patch) && pre) { delete fxPre[id]; fxSaveAll(); return rawSet(id, Object.assign({}, patch, normalLook(pre), { fade: 0 })); }
+        else { delete fxPre[id]; delete fxPend[id]; fxSaveAll(); }
+      } else if (fxPend[id]) {
+        if (patch.on === true && isPlain(patch)) { const look = normalLook(fxPend[id]); delete fxPend[id]; fxSaveAll(); return rawSet(id, Object.assign({}, patch, look)); }
+        if (!isPlain(patch)) { delete fxPend[id]; fxSaveAll(); }
+      }
+      return rawSet(id, patch);
+    };
+    /* something else (Alexa, a wall switch) turned on a light that was switched off mid-effect: put its normal look back */
+    const pendTimer = setInterval(async () => {
+      const ids = Object.keys(fxPend); if (!ids.length) return;
+      try {
+        const sts = await ha.states(ids);
+        for (const id of ids) { const st = sts[id]; if (st && st.on && !fxRun.has(id)) { const look = normalLook(fxPend[id]); delete fxPend[id]; fxSaveAll(); try { await rawSet(id, Object.assign({ fade: 1 }, look)); } catch (e) { /* ignore */ } } }
+      } catch (e) { /* next tick */ }
+    }, 1200); pendTimer.unref();
     const fxBoot = setTimeout(() => { for (const [id, sp] of Object.entries(fxSpecs)) fxStart(id, sp); }, 4000); fxBoot.unref();
   }
   const histTimer = setInterval(saveHistory, 60000); histTimer.unref();
@@ -1434,8 +1465,17 @@ function createApp(userConfig = {}) {
           const id = m[1];
           if (!ha.isLightId(id)) return fail(req, res, 400, 'bad_id', 'That is not a light.');
           const b = await readJson(req);
-          if (b.stop) { fxStop(id); return json(req, res, 200, { ok: true, effect: null }); }
-          const eff = fxStart(id, b.spec);
+          if (b.stop) {
+            const had = !!fxSpecs[id] || fxRun.has(id), pre = fxPre[id];
+            fxStop(id); delete fxPre[id];
+            if (had && pre) {
+              if (pre.on === false) { fxPend[id] = pre; if (ha.forgetFaded) ha.forgetFaded(id); await rawSet(id, { on: false }); }
+              else await rawSet(id, Object.assign({ fade: 1.5 }, normalLook(pre)));
+            }
+            fxSaveAll();
+            return json(req, res, 200, { ok: true, effect: null });
+          }
+          const eff = await fxStart(id, b.spec);
           if (!eff) return fail(req, res, 400, 'bad_effect', 'Pick an effect from the list.');
           return json(req, res, 200, { ok: true, effect: eff });
         }

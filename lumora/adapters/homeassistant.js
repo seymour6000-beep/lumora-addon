@@ -194,6 +194,7 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
 
   return {
     name: 'homeassistant',
+    forgetFaded(id) { faded.delete(id); },
     isOtherId: (id) => OTHER_ID.test(String(id)),
     mapOther,
     async others(ids) {

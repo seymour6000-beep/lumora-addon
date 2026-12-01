@@ -7,10 +7,24 @@
   const demo=new Map();   /* demo mode: the browser steps the light itself */
   const eff=d=>d&&d.effect&&F.clean(d.effect)?d.effect:null;
   function stopDemo(id){ const r=demo.get(id); if(r){ r.stop=true; clearTimeout(r.t); demo.delete(id); } }
-  /* any other command to a light ends its effect */
+  /* any other command to a light ends its effect. Turning it off, then on, brings back how it looked before the effect. */
+  const look=p=>!p?{}:(p.temp&&!p.color?{temp:p.temp,bri:p.bri}:{color:p.color,bri:p.bri});
+  const plain=p=>p.bri==null&&p.color==null&&p.temp==null;
   adapter.set=function(id,patch,...rest){
     if(patch&&!patch.__fx&&('on' in patch||'bri' in patch||'color' in patch||'temp' in patch)){
-      const d=state.find(x=>x.id===id); if(d&&d.effect){ d.effect=null; stopDemo(id); raw(id,{effect:null}); }
+      const d=state.find(x=>x.id===id), local=!isRemote();
+      if(d&&d.effect){
+        d.effect=null; stopDemo(id); raw(id,{effect:null});
+        if(local){
+          const pre=d.fxPre;
+          if(patch.on===false&&pre) raw(id,{fxPend:pre,fxPre:null});
+          else if(patch.on===true&&plain(patch)&&pre){ patch=Object.assign({},patch,look(pre)); raw(id,{fxPre:null}); }
+          else raw(id,{fxPre:null,fxPend:null});
+        }
+      }else if(local&&d&&d.fxPend){
+        if(patch.on===true&&plain(patch)) patch=Object.assign({},patch,look(d.fxPend));
+        if(patch.on===true||!plain(patch)) raw(id,{fxPend:null});
+      }
     }
     return raw(id,patch,...rest);
   };
@@ -34,13 +48,20 @@
       const r=await srvApi('POST','/api/devices/'+encodeURIComponent(id)+'/effect',{spec:clean});
       if(!r.ok){ toast((r.json&&r.json.message)||'Couldn’t start that effect.'); return false; }
       d.effect=r.json.effect||clean;
-    }else{ d.effect=clean; startDemo(id,clean); }
+    }else{
+      if(!d.effect) await raw(id,{fxPre:{on:d.on,bri:d.bri,color:d.color||null,temp:d.temp||null},fxPend:null});
+      d.effect=clean; startDemo(id,clean);
+    }
     await raw(id,{effect:d.effect}); save(); render(); log(d.name+': '+F.nameOf(clean)+' effect on'); return true;
   }
   async function stop(id){
     const d=state.find(x=>x.id===id); if(!d) return;
     if(isRemote()) await srvApi('POST','/api/devices/'+encodeURIComponent(id)+'/effect',{stop:true});
-    stopDemo(id); d.effect=null; await raw(id,{effect:null}); save(); render(); log(d.name+': effect stopped');
+    const pre=d.fxPre;
+    stopDemo(id); d.effect=null; await raw(id,{effect:null});
+    if(!isRemote()&&pre){ if(pre.on===false) await raw(id,{on:false,fxPre:null,fxPend:pre}); else await raw(id,Object.assign({on:true,fxPre:null},look(pre))); }
+    try{ state=await adapter.list(); }catch(e){}
+    save(); render(); log(d.name+': effect stopped');
   }
   window.__fxStart=start; window.__fxStop=stop;
 
@@ -50,7 +71,14 @@
     b.textContent=e?'Effect: '+F.nameOf(e):'Effects'; b.classList.toggle('on',!!e);
     b.setAttribute('aria-label',e?'Change or stop the '+F.nameOf(e)+' effect on '+d.name:'Add an effect to '+d.name);
     el.classList.toggle('fxrun',!!e);
+    /* the auto-off countdown, when one is running */
+    const acts=el.querySelector('.acts'); let tb=el.querySelector('.tmrb');
+    if(d.offAt&&d.offAt>Date.now()){ if(!tb&&acts){ tb=document.createElement('span'); tb.className='tmrb'; acts.appendChild(tb); } if(tb){ tb.dataset.at=d.offAt; tb.textContent=left(d.offAt); } }
+    else if(tb) tb.remove();
   };
+  function left(at){ const s=Math.max(0,Math.round((at-Date.now())/1000)); return s>=90?'Off in '+Math.ceil(s/60)+' min':s>0?'Off in '+s+' s':'Turning off'; }
+  window.__tmrLeft=left;
+  setInterval(()=>{ document.querySelectorAll('.tmrb[data-at]').forEach(t=>{ const at=+t.dataset.at; if(at<=Date.now()-2000) t.remove(); else t.textContent=left(at); }); const g=window.__grpStrip; if(g){ try{ g(true); }catch(e){} } },1000);
 
   const gradient=cols=>cols.length>1?'linear-gradient(110deg,'+cols.join(',')+')':cols[0];
   let wrap=null, curId=null, last=null, custom={colors:['#ff9a3c','#3c9aff','#ffffff','#ff3c7a'],use:[true,true,false,false],style:'fade'};
