@@ -600,6 +600,7 @@ html[data-motion="reduced"] .kw-flame,html[data-motion="reduced"] .kw-core,html[
   <div class="srow"><span>Offline pop-ups</span><button class="sw" role="switch" data-set="popups" aria-label="Offline pop-ups"><i></i></button></div>
   <div class="srow"><label for="sSecs">Popup stays for</label><select id="sSecs" data-set="popupSecs"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option></select></div>
   <div class="srow"><span>Sound effects</span><button class="btn" id="snd" aria-pressed="true">Sounds: on</button></div>
+  <div class="srow"><label for="sBoot">Start-up sound</label><select id="sBoot" data-set="bootSnd"><option value="box">Music box</option><option value="swell">Soft swell</option></select><button class="btn" id="sBootTry" type="button">Play</button></div>
   <div class="srow"><label for="sVol">Volume</label><input id="sVol" type="range" min="0" max="100" data-set="volume"></div>
 </div>
 <div class="panel"><h3>Devices</h3>
@@ -1609,11 +1610,24 @@ function bootSound(){
         o.connect(g); g.connect(bus); o.start(s); o.stop(s+.4+hold+decay);
       });
     };
-    note(329.63,0,.13,.15,1.3); note(493.88,.16,.12,.15,1.4); note(659.25,.34,.11,.2,1.6); note(830.61,.56,.08,.2,2.1);
+    if(settings.bootSnd==='swell'){ note(329.63,0,.13,.15,1.3); note(493.88,.16,.12,.15,1.4); note(659.25,.34,.11,.2,1.6); note(830.61,.56,.08,.2,2.1); return true; }
+    /* music-box start-up: a short rising run of soft plucks, with a few fireside crackles underneath */
+    const pluck=(f,start,peak)=>{
+      [[1,'sine',1,1.6],[2,'sine',.26,.8],[4.1,'sine',.08,.25],[.5,'sine',.18,1.9]].forEach(([m,type,lv,dec])=>{
+        const o=c.createOscillator(), g=c.createGain(), s=t+start;
+        o.type=type; o.frequency.setValueAtTime(f*m,s);
+        g.gain.setValueAtTime(.0001,s); g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak*lv*vol),s+.006); g.gain.exponentialRampToValueAtTime(.0001,s+dec);
+        o.connect(g); g.connect(bus); o.start(s); o.stop(s+dec+.05);
+      });
+    };
+    pluck(392,0,.14); pluck(493.88,.15,.14); pluck(587.33,.3,.14); pluck(783.99,.48,.15); pluck(987.77,.72,.13); pluck(783.99,1.05,.1);
+    const nb=c.createBuffer(1,Math.floor(c.sampleRate*.04),c.sampleRate), nd=nb.getChannelData(0);
+    for(let i=0;i<nd.length;i++) nd[i]=(Math.random()*2-1)*Math.pow(1-i/nd.length,2);
+    [.05,.32,.6,.95,1.3,1.6].forEach(d=>{ const src=c.createBufferSource(), hp=c.createBiquadFilter(), g=c.createGain(); src.buffer=nb; hp.type='highpass'; hp.frequency.value=1400; g.gain.value=Math.max(.0002,.06*vol*(.5+Math.random())); src.connect(hp); hp.connect(g); g.connect(bus); src.start(t+d); });
     return true;
   }catch(e){ return true; }
 }
-function bootSoundWhenAllowed(){
+function bootSoundWhenAllowed(){ window.__bootTry=()=>{ bootPlayed=false; bootSound(); };
   if(bootSound()) return;
   const go=()=>{ removeEventListener('pointerdown',go,true); removeEventListener('keydown',go,true); bootSound(); };
   addEventListener('pointerdown',go,true); addEventListener('keydown',go,true);
@@ -1855,7 +1869,7 @@ const MARKSVG_OLD='<span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true
 const MARK='<span class="mark">'+LOGO+'</span><span>Kindlewick</span>';
 let _bn=0;document.querySelectorAll('[data-brand]').forEach(e=>{ const k='_'+(_bn++); e.innerHTML=MARK.replace(/id="(k9\w)"/g,'id="$1'+k+'"').replace(/url\(#(k9\w)\)/g,'url(#$1'+k+')'); });
 const store={get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }};
-const DEFAULTS={homeName:'Home',timeFormat:'12',sideClock:true,showWeather:true,showAlerts:true,showSchool:true,haUrl:'',popups:true,popupSecs:6,fadeSecs:4,roomTimer:0,volume:70,reduceMotion:false,autoLock:0,hubUrl:'',lepro:'',autoAdd:true,outageOn:true,afterPower:'keepOff',powerMin:0,powerNotify:true,powerSound:true,powerPause:true,powerBri:60,powerWait:0,powerGap:0,powerNight:false,powerFrom:'22:00',powerTo:'07:00',powerOn:[],mimic:false,mimicFrom:'18:00',mimicTo:'23:00',pauseAll:false,lat:'',lon:'',tvMode:'auto',fxMode:'auto',serverAuto:true,probes:{},keepOffReturn:true,saverMin:'auto',shotBlur:true,remoteKeys:true,tvLegend:true};
+const DEFAULTS={homeName:'Home',timeFormat:'12',sideClock:true,showWeather:true,showAlerts:true,showSchool:true,haUrl:'',popups:true,popupSecs:6,fadeSecs:4,roomTimer:0,bootSnd:'box',volume:70,reduceMotion:false,autoLock:0,hubUrl:'',lepro:'',autoAdd:true,outageOn:true,afterPower:'keepOff',powerMin:0,powerNotify:true,powerSound:true,powerPause:true,powerBri:60,powerWait:0,powerGap:0,powerNight:false,powerFrom:'22:00',powerTo:'07:00',powerOn:[],mimic:false,mimicFrom:'18:00',mimicTo:'23:00',pauseAll:false,lat:'',lon:'',tvMode:'auto',fxMode:'auto',serverAuto:true,probes:{},keepOffReturn:true,saverMin:'auto',shotBlur:true,remoteKeys:true,tvLegend:true};
 let settings={...DEFAULTS,...store.get('hub-settings',{})};
 const saveSettings=()=>store.set('hub-settings',settings);
 const fmt=hm=>{ if(settings.timeFormat==='24') return hm; const [h,m]=hm.split(':'); return ((+h%12)||12)+':'+m+(+h<12?' AM':' PM'); };
@@ -2614,7 +2628,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='10.1.1';
+const APP_VERSION='10.2.0';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -4644,6 +4658,7 @@ window.__claudeSplash=function(){
       b.textContent=g+' · '+on+'/'+ms.length; b.title=(on===live.length?'Turn off ':'Turn on ')+'every light in '+g; b.onclick=()=>toggle(g); box.appendChild(b); });
   };
 })();
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='sBootTry'&&window.__bootTry) window.__bootTry(); });
 /* Kindlewick light effects: the shared recipe book.
    The server uses it to run effects on real lights, and the app uses it for the preview and for demo mode.
    An effect is a small object: { k: 'candle', speed: 1, colors: ['#ff0000'], style: 'fade', bri: 80 }.
@@ -4703,13 +4718,13 @@ window.__claudeSplash=function(){
     let n = 0;
     const cols = (def) => (spec.colors && spec.colors.length ? spec.colors : def);
     switch (spec.k) {
-      case 'candle': return { step() { const dip = Math.random() < 0.1; return out(dip ? rnd(12, 24) : rnd(32, 72), mix('#ff8a1e', '#ffb347', Math.random()), 0.35, rnd(260, 620) / sp); } };
-      case 'fire': return { step() { const c = lap(['#ff2a00', '#ff6a00', '#ffa000', '#ff4400'], Math.random()); return out(rnd(35, 95), c, 0.45, rnd(420, 900) / sp); } };
-      case 'breathe': return { step() { const c = cols(['#ff9a3c'])[0]; return out(10 + 90 * wave(el() * sp, 6000), c, 0.55, 500); } };
-      case 'rainbow': return { step() { return out(85, hsv((el() * sp / 60000) * 360, 1, 1), 0.75, 700); } };
-      case 'aurora': return { step() { const t = el() * sp; return out(45 + 35 * wave(t, 17000), lap(['#16e08a', '#18b7c9', '#5b5bf0', '#b04bd9'], t / 52000), 1, 800); } };
-      case 'ocean': return { step() { const t = el() * sp; return out(45 + 30 * wave(t, 13000), lap(['#0a5fd8', '#0aa5c9', '#12d8c0'], t / 36000), 1, 800); } };
-      case 'sunset': return { step() { const t = el() * sp, p = wave(t, 300000); return out(75 - 40 * p, lap(['#ffd066', '#ff9a3c', '#ff5a4f', '#c2368a', '#5a3ea6', '#5a3ea6'], p * 0.8), 1.2, 1500); } };
+      case 'candle': return { step() { const dip = Math.random() < 0.1; return out(dip ? rnd(18, 30) : rnd(38, 72), mix('#ff8a1e', '#ffb347', Math.random()), 0.6, rnd(450, 900) / sp); } };
+      case 'fire': return { step() { const c = lap(['#ff2a00', '#ff6a00', '#ffa000', '#ff4400'], Math.random()); return out(rnd(40, 92), c, 0.7, rnd(600, 1200) / sp); } };
+      case 'breathe': return { step() { const c = cols(['#ff9a3c'])[0]; return out(10 + 90 * wave((el() + 500) * sp, 8000), c, 0.5, 500); } };
+      case 'rainbow': return { step() { return out(85, hsv(((el() + 700) * sp / 60000) * 360, 1, 1), 0.7, 700); } };
+      case 'aurora': return { step() { const t = (el() + 800) * sp; return out(45 + 35 * wave(t, 17000), lap(['#16e08a', '#18b7c9', '#5b5bf0', '#b04bd9'], t / 52000), 0.8, 800); } };
+      case 'ocean': return { step() { const t = (el() + 800) * sp; return out(45 + 30 * wave(t, 13000), lap(['#0a5fd8', '#0aa5c9', '#12d8c0'], t / 36000), 0.8, 800); } };
+      case 'sunset': return { step() { const t = (el() + 1500) * sp, p = wave(t, 300000); return out(75 - 40 * p, lap(['#ffd066', '#ff9a3c', '#ff5a4f', '#c2368a', '#5a3ea6', '#5a3ea6'], p * 0.8), 1.5, 1500); } };
       case 'twinkle': return { step() { if (Math.random() < 0.3) { n = 1; return out(100, pick(['#ffffff', '#fff0cc']), 0.2, rnd(420, 700)); } n = 0; return out(rnd(40, 60), '#ffd9a0', 0.5, rnd(600, 1500) / sp); } };
       case 'party': return { step() { return out(90, hsv(rnd(0, 360), 1, 1), 1, 2000 / sp); } };
       case 'christmas': { const C = ['#ff1a1a', '#17c42a', '#ffb52e', '#fff2dc']; return { step() { const c = C[n++ % C.length]; return out(n % 4 === 0 ? 70 : 90, c, 1.4, 3000 / sp); } }; }
@@ -4719,14 +4734,40 @@ window.__claudeSplash=function(){
         const C = cols(['#ff9a3c', '#3c9aff']);
         if (spec.style === 'jump') return { step() { return out(90, C[n++ % C.length], 0.4, Math.max(1500, 3000 / sp)); } };
         if (spec.style === 'twinkle') return { step() { const c = C[0]; if (Math.random() < 0.3) return out(100, C[C.length > 1 ? 1 : 0], 0.2, rnd(420, 700)); return out(rnd(35, 65), c, 0.5, rnd(600, 1500) / sp); } };
-        if (spec.style === 'breathe') return { step() { const t = el() * sp, c = C[Math.floor(t / 6000) % C.length]; return out(10 + 90 * wave(t, 6000), c, 0.55, 500); } };
-        return { step() { return out(85, C.length > 1 ? lap(C, (el() * sp) / (C.length * 7000)) : C[0], 0.8, 700); } };
+        if (spec.style === 'breathe') return { step() { const t = (el() + 500) * sp, c = C[Math.floor(t / 8000) % C.length]; return out(10 + 90 * wave(t, 8000), c, 0.5, 500); } };
+        return { step() { return out(85, C.length > 1 ? lap(C, ((el() + 700) * sp) / (C.length * 7000)) : C[0], 0.7, 700); } };
       }
     }
     return { step() { return out(60, '#ffb347', 0.5, 1000); } };
   }
 
-  const api = { PRESETS, clean, make, nameOf, STYLES };
+
+  /* The player turns those steps into a smooth stream: it glides from the last colour to the next target a little at a time (every tick),
+     so a light fades through the colours instead of jumping. Brightness glides on an even-looking curve. */
+  const G = 2.2;
+  function player(input) {
+    const m = make(input);
+    let seg = null, cur = null, lastKey = '';
+    return {
+      /* now: ms. Returns { patch: { bri, color, fade }, first } or null when nothing changed since the last tick. */
+      tick(now, tickMs) {
+        if (!seg || now >= seg.end) {
+          const s = m.step(), to = { bri: s.patch.bri, color: s.patch.color };
+          seg = { from: cur || to, to, t0: now, ramp: Math.min(s.patch.fade * 1000, s.wait), end: now + s.wait };
+        }
+        const k = seg.ramp > 0 ? clamp((now - seg.t0) / seg.ramp, 0, 1) : 1;
+        const bri = Math.pow((1 - k) * Math.pow(seg.from.bri, 1 / G) + k * Math.pow(seg.to.bri, 1 / G), G);
+        const color = mix(seg.from.color, seg.to.color, k);
+        cur = { bri, color };
+        const key = Math.round(bri) + color;
+        if (key === lastKey) return null;
+        const first = lastKey === '';
+        lastKey = key;
+        return { patch: { bri: clamp(Math.round(bri), 1, 100), color, fade: first ? 0 : Math.max(0.15, (tickMs || 200) / 1000 * 1.2) }, first };
+      },
+    };
+  }
+  const api = { PRESETS, clean, make, player, nameOf, STYLES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KWFX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4748,15 +4789,14 @@ window.__claudeSplash=function(){
   let lastPaint=0;
   function startDemo(id,spec){
     stopDemo(id);
-    const r={stop:false,m:F.make(spec),first:true,t:null}; demo.set(id,r);
+    const r={stop:false,p:F.player(spec),t:null}; demo.set(id,r);
     const tick=async()=>{
       if(r.stop) return;
-      const s=r.m.step(), patch=Object.assign({},s.patch);
-      if(r.first){ patch.on=true; delete patch.fade; r.first=false; }
-      try{ await raw(id,patch); }catch(e){}
+      const t0=Date.now(), s=r.p.tick(t0,200);
+      if(s){ const patch=Object.assign({},s.patch); if(s.first){ patch.on=true; delete patch.fade; } try{ await raw(id,patch); }catch(e){} }
       if(r.stop) return;
-      if(Date.now()-lastPaint>350){ lastPaint=Date.now(); try{ state=await adapter.list(); render(); }catch(e){} }
-      r.t=setTimeout(tick,s.wait);
+      if(s&&Date.now()-lastPaint>350){ lastPaint=Date.now(); try{ state=await adapter.list(); render(); }catch(e){} }
+      r.t=setTimeout(tick,Math.max(40,200-(Date.now()-t0)));
     };
     tick();
   }
@@ -4898,6 +4938,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '10.2.0':{t:'Smoother effects',items:["Light effects are much smoother. Colours and brightness now glide a little at a time, about five times a second, instead of jumping from one to the next.", "Candle and Fireplace flicker more softly, and Breathe is slower and gentler.", "New start-up sound: a short music-box run with a few fireside crackles. In Settings, under Pop-ups and sound, you can play it or switch back to the old Soft swell."]},
   '10.1.1':{t:'Effects button',items:["The Effects button now sits right beside the Group button on each light."]},
   '10.1.0':{t:'Light effects',items:["Light effects. Every light has an Effects button. Pick Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twinkle, Rainbow or Party, or one of the Christmas ones: Christmas, Candy cane and Snowy night.", "Make your own: choose up to four colours and a style (fade, jump, twinkle or breathe). You can set the speed and brightness for any effect.", "Effects keep running on the server, even with this page closed. Turning the light on or off, or moving its slider, ends the effect.", "Effects change colour gently and never flash quickly."]},
   '10.0.3':{t:'Timers and Alexa fix',items:["Turning lights back on from Alexa (or a wall switch) after a fade-off no longer leaves them at about 5 percent. Kindlewick puts them back to where they were.", "Rooms and groups have a timer dropdown (No timer, 5, 10, 15, 30 minutes or 1 hour). Turn a room or group on and it switches itself off when the time is up.", "Fixed the \u201cCannot read properties of null\u201d problem that showed up after tapping a group button."]},

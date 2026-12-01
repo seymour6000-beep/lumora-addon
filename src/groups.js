@@ -75,3 +75,4 @@
       b.textContent=g+' · '+on+'/'+ms.length; b.title=(on===live.length?'Turn off ':'Turn on ')+'every light in '+g; b.onclick=()=>toggle(g); box.appendChild(b); });
   };
 })();
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='sBootTry'&&window.__bootTry) window.__bootTry(); });

@@ -129,7 +129,20 @@ function bootSound(){
         o.connect(g); g.connect(bus); o.start(s); o.stop(s+.4+hold+decay);
       });
     };
-    note(329.63,0,.13,.15,1.3); note(493.88,.16,.12,.15,1.4); note(659.25,.34,.11,.2,1.6); note(830.61,.56,.08,.2,2.1);
+    if(settings.bootSnd==='swell'){ note(329.63,0,.13,.15,1.3); note(493.88,.16,.12,.15,1.4); note(659.25,.34,.11,.2,1.6); note(830.61,.56,.08,.2,2.1); return true; }
+    /* music-box start-up: a short rising run of soft plucks, with a few fireside crackles underneath */
+    const pluck=(f,start,peak)=>{
+      [[1,'sine',1,1.6],[2,'sine',.26,.8],[4.1,'sine',.08,.25],[.5,'sine',.18,1.9]].forEach(([m,type,lv,dec])=>{
+        const o=c.createOscillator(), g=c.createGain(), s=t+start;
+        o.type=type; o.frequency.setValueAtTime(f*m,s);
+        g.gain.setValueAtTime(.0001,s); g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak*lv*vol),s+.006); g.gain.exponentialRampToValueAtTime(.0001,s+dec);
+        o.connect(g); g.connect(bus); o.start(s); o.stop(s+dec+.05);
+      });
+    };
+    pluck(392,0,.14); pluck(493.88,.15,.14); pluck(587.33,.3,.14); pluck(783.99,.48,.15); pluck(987.77,.72,.13); pluck(783.99,1.05,.1);
+    const nb=c.createBuffer(1,Math.floor(c.sampleRate*.04),c.sampleRate), nd=nb.getChannelData(0);
+    for(let i=0;i<nd.length;i++) nd[i]=(Math.random()*2-1)*Math.pow(1-i/nd.length,2);
+    [.05,.32,.6,.95,1.3,1.6].forEach(d=>{ const src=c.createBufferSource(), hp=c.createBiquadFilter(), g=c.createGain(); src.buffer=nb; hp.type='highpass'; hp.frequency.value=1400; g.gain.value=Math.max(.0002,.06*vol*(.5+Math.random())); src.connect(hp); hp.connect(g); g.connect(bus); src.start(t+d); });
     return true;
   }catch(e){ return true; }
 }
@@ -255,7 +268,7 @@ rep("    update(x.id,{on:!x.on});\n  };\n  el.querySelector('.dot')","    update
 rep("    bulb.setAttribute('aria-pressed', String(d.on)); bulb.setAttribute('aria-label', d.name); bulb.disabled = off;","    bulb.setAttribute('aria-pressed', String(d.on)); bulb.setAttribute('aria-label', d.name); bulb.disabled = off;\n    const pw = el.querySelector('.pw'); pw.classList.toggle('on', !!(d.on&&!off)); pw.setAttribute('aria-checked', String(!!(d.on&&!off))); pw.setAttribute('aria-label', (d.on?'Turn off ':'Turn on ')+d.name); pw.disabled = off;")
 rep("async function update(id, patch){\n  await adapter.set(id, patch);","async function update(id, patch){\n  { const _c=state.find(x=>x.id===id); if(typeof patch.on==='boolean' && _c && _c.on!==patch.on && !('fade' in patch) && settings.fadeSecs>0) patch={...patch,fade:settings.fadeSecs}; }\n  await adapter.set(id, patch);")
 rep("for(const k in patch) if(!DEVICE_FIELDS.includes(k)&&k!=='online') d[k]=patch[k];","for(const k in patch) if(!DEVICE_FIELDS.includes(k)&&k!=='online'&&k!=='fade') d[k]=patch[k];\n    if(typeof patch.fade==='number'&&typeof patch.on==='boolean') cmd.fade=patch.fade;")
-rep("popups:true,popupSecs:6,","popups:true,popupSecs:6,fadeSecs:4,roomTimer:0,")
+rep("popups:true,popupSecs:6,","popups:true,popupSecs:6,fadeSecs:4,roomTimer:0,bootSnd:'box',")
 rep('<div class="panel"><h3>Lights</h3><div id="lightNames"></div>','<div class="panel"><h3>Lights</h3><div class="srow"><label for="sFade">Fade lights on and off</label><select id="sFade" data-set="fadeSecs"><option value="0">Off, switch instantly</option><option value="1">1 second</option><option value="2">2 seconds</option><option value="4">4 seconds</option><option value="8">8 seconds</option></select></div><div id="lightNames"></div>')
 rep('<span class="sub"></span></div>\'+\n    \'<input class="fader"','<span class="sub"></span><span class="acts"><button class="grpbtn" type="button">Group</button><button class="fxbtn" type="button">Effects</button></span></div>\'+\n    \'<input class="fader"')
 rep("  el.querySelector('.dot').onclick = ()=>{ openColor","  el.querySelector('.grpbtn').onclick = ()=>{ if(window.__grpOpen) window.__grpOpen(d.id); };\n  el.querySelector('.fxbtn').onclick = ()=>{ if(window.__fxOpen) window.__fxOpen(d.id); };\n  el.querySelector('.dot').onclick = ()=>{ openColor")
@@ -263,6 +276,8 @@ rep("    el.querySelector('.name').textContent = d.name;\n    const st = el.quer
 rep("  heads.forEach(h=>h.remove());\n","  heads.forEach(h=>h.remove());\n  if(window.__grpStrip) window.__grpStrip();\n")
 rep('<div class="strip" id="scenes" role="group" aria-label="Scenes"></div>','<div class="strip" id="scenes" role="group" aria-label="Scenes"></div>\n<div class="strip" id="groupStrip" role="group" aria-label="Groups" hidden></div>\n<div class="grptmr" id="grpTmrRow" hidden><label for="grpTimer">Timer for groups and rooms</label><select id="grpTimer" class="tmrsel" data-set="roomTimer" aria-label="Turn groups and rooms off after"><option value="0">No timer</option><option value="5">Off after 5 min</option><option value="10">Off after 10 min</option><option value="15">Off after 15 min</option><option value="30">Off after 30 min</option><option value="60">Off after 1 hour</option></select></div>')
 rep("  for(const d of ds) await adapter.set(d.id,{on});\n  state=await adapter.list(); save(); render(); chime(on); log((on?'Turned on':'Turned off')+' all '+room+' lights');","  await Promise.all(ds.map(d=>adapter.set(d.id,window.__grpOnPatch(d,on))));\n  state=await adapter.list(); save(); render(); chime(on); log((on?'Turned on':'Turned off')+' all '+room+' lights'+(on&&settings.roomTimer>0?', off in '+settings.roomTimer+' min':''));")
+rep('<div class="srow"><span>Sound effects</span><button class="btn" id="snd" aria-pressed="true">Sounds: on</button></div>','<div class="srow"><span>Sound effects</span><button class="btn" id="snd" aria-pressed="true">Sounds: on</button></div>\n  <div class="srow"><label for="sBoot">Start-up sound</label><select id="sBoot" data-set="bootSnd"><option value="box">Music box</option><option value="swell">Soft swell</option></select><button class="btn" id="sBootTry" type="button">Play</button></div>')
+rep("function bootSoundWhenAllowed(){","function bootSoundWhenAllowed(){ window.__bootTry=()=>{ bootPlayed=false; bootSound(); };")
 exec(open('/tmp/v3/p41.py').read())
 exec(open('/tmp/v3/rename.py').read())
 open(out,'w').write(s)

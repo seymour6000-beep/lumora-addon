@@ -505,20 +505,21 @@ function createApp(userConfig = {}) {
     const r = fxRun.get(id); if (r) { r.stop = true; clearTimeout(r.timer); fxRun.delete(id); }
     if (forget && fxSpecs[id]) { delete fxSpecs[id]; fxSave(); }
   }
+  const FX_TICK = 200;
   function fxStart(id, spec) {
     const clean = FX.clean(spec); if (!clean || !ha) return null;
     fxStop(id, false); fxSpecs[id] = clean; fxSave();
-    const run = { stop: false, m: FX.make(clean), fails: 0, first: true, timer: null };
+    const run = { stop: false, p: FX.player(clean), fails: 0, timer: null };
     fxRun.set(id, run);
     const tick = async () => {
       if (run.stop) return;
-      let wait = 1000;
+      const t0 = Date.now();
       try {
-        const st = run.m.step(), patch = Object.assign({}, st.patch);
-        if (run.first) { patch.on = true; delete patch.fade; run.first = false; }
-        await rawSet(id, patch); run.fails = 0; wait = st.wait;
-      } catch (e) { if (++run.fails >= 6) { log('effect stopped, the light is not answering:', id); fxStop(id); return; } wait = 3000; }
-      if (!run.stop) { run.timer = setTimeout(tick, wait); if (run.timer.unref) run.timer.unref(); }
+        const r = run.p.tick(t0, FX_TICK);
+        if (r) { const patch = Object.assign({}, r.patch); if (r.first) { patch.on = true; delete patch.fade; } await rawSet(id, patch); }
+        run.fails = 0;
+      } catch (e) { if (++run.fails >= 8) { log('effect stopped, the light is not answering:', id); fxStop(id); return; } }
+      if (!run.stop) { run.timer = setTimeout(tick, Math.max(40, FX_TICK - (Date.now() - t0))); if (run.timer.unref) run.timer.unref(); }
     };
     tick();
     return clean;

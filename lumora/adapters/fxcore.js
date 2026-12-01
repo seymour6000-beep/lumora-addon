@@ -57,13 +57,13 @@
     let n = 0;
     const cols = (def) => (spec.colors && spec.colors.length ? spec.colors : def);
     switch (spec.k) {
-      case 'candle': return { step() { const dip = Math.random() < 0.1; return out(dip ? rnd(12, 24) : rnd(32, 72), mix('#ff8a1e', '#ffb347', Math.random()), 0.35, rnd(260, 620) / sp); } };
-      case 'fire': return { step() { const c = lap(['#ff2a00', '#ff6a00', '#ffa000', '#ff4400'], Math.random()); return out(rnd(35, 95), c, 0.45, rnd(420, 900) / sp); } };
-      case 'breathe': return { step() { const c = cols(['#ff9a3c'])[0]; return out(10 + 90 * wave(el() * sp, 6000), c, 0.55, 500); } };
-      case 'rainbow': return { step() { return out(85, hsv((el() * sp / 60000) * 360, 1, 1), 0.75, 700); } };
-      case 'aurora': return { step() { const t = el() * sp; return out(45 + 35 * wave(t, 17000), lap(['#16e08a', '#18b7c9', '#5b5bf0', '#b04bd9'], t / 52000), 1, 800); } };
-      case 'ocean': return { step() { const t = el() * sp; return out(45 + 30 * wave(t, 13000), lap(['#0a5fd8', '#0aa5c9', '#12d8c0'], t / 36000), 1, 800); } };
-      case 'sunset': return { step() { const t = el() * sp, p = wave(t, 300000); return out(75 - 40 * p, lap(['#ffd066', '#ff9a3c', '#ff5a4f', '#c2368a', '#5a3ea6', '#5a3ea6'], p * 0.8), 1.2, 1500); } };
+      case 'candle': return { step() { const dip = Math.random() < 0.1; return out(dip ? rnd(18, 30) : rnd(38, 72), mix('#ff8a1e', '#ffb347', Math.random()), 0.6, rnd(450, 900) / sp); } };
+      case 'fire': return { step() { const c = lap(['#ff2a00', '#ff6a00', '#ffa000', '#ff4400'], Math.random()); return out(rnd(40, 92), c, 0.7, rnd(600, 1200) / sp); } };
+      case 'breathe': return { step() { const c = cols(['#ff9a3c'])[0]; return out(10 + 90 * wave((el() + 500) * sp, 8000), c, 0.5, 500); } };
+      case 'rainbow': return { step() { return out(85, hsv(((el() + 700) * sp / 60000) * 360, 1, 1), 0.7, 700); } };
+      case 'aurora': return { step() { const t = (el() + 800) * sp; return out(45 + 35 * wave(t, 17000), lap(['#16e08a', '#18b7c9', '#5b5bf0', '#b04bd9'], t / 52000), 0.8, 800); } };
+      case 'ocean': return { step() { const t = (el() + 800) * sp; return out(45 + 30 * wave(t, 13000), lap(['#0a5fd8', '#0aa5c9', '#12d8c0'], t / 36000), 0.8, 800); } };
+      case 'sunset': return { step() { const t = (el() + 1500) * sp, p = wave(t, 300000); return out(75 - 40 * p, lap(['#ffd066', '#ff9a3c', '#ff5a4f', '#c2368a', '#5a3ea6', '#5a3ea6'], p * 0.8), 1.5, 1500); } };
       case 'twinkle': return { step() { if (Math.random() < 0.3) { n = 1; return out(100, pick(['#ffffff', '#fff0cc']), 0.2, rnd(420, 700)); } n = 0; return out(rnd(40, 60), '#ffd9a0', 0.5, rnd(600, 1500) / sp); } };
       case 'party': return { step() { return out(90, hsv(rnd(0, 360), 1, 1), 1, 2000 / sp); } };
       case 'christmas': { const C = ['#ff1a1a', '#17c42a', '#ffb52e', '#fff2dc']; return { step() { const c = C[n++ % C.length]; return out(n % 4 === 0 ? 70 : 90, c, 1.4, 3000 / sp); } }; }
@@ -73,13 +73,39 @@
         const C = cols(['#ff9a3c', '#3c9aff']);
         if (spec.style === 'jump') return { step() { return out(90, C[n++ % C.length], 0.4, Math.max(1500, 3000 / sp)); } };
         if (spec.style === 'twinkle') return { step() { const c = C[0]; if (Math.random() < 0.3) return out(100, C[C.length > 1 ? 1 : 0], 0.2, rnd(420, 700)); return out(rnd(35, 65), c, 0.5, rnd(600, 1500) / sp); } };
-        if (spec.style === 'breathe') return { step() { const t = el() * sp, c = C[Math.floor(t / 6000) % C.length]; return out(10 + 90 * wave(t, 6000), c, 0.55, 500); } };
-        return { step() { return out(85, C.length > 1 ? lap(C, (el() * sp) / (C.length * 7000)) : C[0], 0.8, 700); } };
+        if (spec.style === 'breathe') return { step() { const t = (el() + 500) * sp, c = C[Math.floor(t / 8000) % C.length]; return out(10 + 90 * wave(t, 8000), c, 0.5, 500); } };
+        return { step() { return out(85, C.length > 1 ? lap(C, ((el() + 700) * sp) / (C.length * 7000)) : C[0], 0.7, 700); } };
       }
     }
     return { step() { return out(60, '#ffb347', 0.5, 1000); } };
   }
 
-  const api = { PRESETS, clean, make, nameOf, STYLES };
+
+  /* The player turns those steps into a smooth stream: it glides from the last colour to the next target a little at a time (every tick),
+     so a light fades through the colours instead of jumping. Brightness glides on an even-looking curve. */
+  const G = 2.2;
+  function player(input) {
+    const m = make(input);
+    let seg = null, cur = null, lastKey = '';
+    return {
+      /* now: ms. Returns { patch: { bri, color, fade }, first } or null when nothing changed since the last tick. */
+      tick(now, tickMs) {
+        if (!seg || now >= seg.end) {
+          const s = m.step(), to = { bri: s.patch.bri, color: s.patch.color };
+          seg = { from: cur || to, to, t0: now, ramp: Math.min(s.patch.fade * 1000, s.wait), end: now + s.wait };
+        }
+        const k = seg.ramp > 0 ? clamp((now - seg.t0) / seg.ramp, 0, 1) : 1;
+        const bri = Math.pow((1 - k) * Math.pow(seg.from.bri, 1 / G) + k * Math.pow(seg.to.bri, 1 / G), G);
+        const color = mix(seg.from.color, seg.to.color, k);
+        cur = { bri, color };
+        const key = Math.round(bri) + color;
+        if (key === lastKey) return null;
+        const first = lastKey === '';
+        lastKey = key;
+        return { patch: { bri: clamp(Math.round(bri), 1, 100), color, fade: first ? 0 : Math.max(0.15, (tickMs || 200) / 1000 * 1.2) }, first };
+      },
+    };
+  }
+  const api = { PRESETS, clean, make, player, nameOf, STYLES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KWFX = api;
 })(typeof window !== 'undefined' ? window : globalThis);

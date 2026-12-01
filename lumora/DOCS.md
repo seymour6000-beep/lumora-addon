@@ -248,3 +248,6 @@ Light effects: presets (Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twink
 
 ## Kindlewick 10.1.1
 The Effects button sits beside the Group button on each light.
+
+## Kindlewick 10.2
+Smoother light effects (colours glide about five times a second) and a new music-box start-up sound, with Soft swell still available in Settings.

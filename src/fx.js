@@ -17,15 +17,14 @@
   let lastPaint=0;
   function startDemo(id,spec){
     stopDemo(id);
-    const r={stop:false,m:F.make(spec),first:true,t:null}; demo.set(id,r);
+    const r={stop:false,p:F.player(spec),t:null}; demo.set(id,r);
     const tick=async()=>{
       if(r.stop) return;
-      const s=r.m.step(), patch=Object.assign({},s.patch);
-      if(r.first){ patch.on=true; delete patch.fade; r.first=false; }
-      try{ await raw(id,patch); }catch(e){}
+      const t0=Date.now(), s=r.p.tick(t0,200);
+      if(s){ const patch=Object.assign({},s.patch); if(s.first){ patch.on=true; delete patch.fade; } try{ await raw(id,patch); }catch(e){} }
       if(r.stop) return;
-      if(Date.now()-lastPaint>350){ lastPaint=Date.now(); try{ state=await adapter.list(); render(); }catch(e){} }
-      r.t=setTimeout(tick,s.wait);
+      if(s&&Date.now()-lastPaint>350){ lastPaint=Date.now(); try{ state=await adapter.list(); render(); }catch(e){} }
+      r.t=setTimeout(tick,Math.max(40,200-(Date.now()-t0)));
     };
     tick();
   }

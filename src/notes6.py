@@ -158,3 +158,8 @@ rep("'10.0.3':{t:'Timers and Alexa fix'","'10.1.0':{t:'Light effects',items:"+_j
 N1011=["The Effects button now sits right beside the Group button on each light."]
 rep("APP_VERSION='10.1.0'","APP_VERSION='10.1.1'")
 rep("'10.1.0':{t:'Light effects'","'10.1.1':{t:'Effects button',items:"+_j.dumps(N1011)+"},\n  '10.1.0':{t:'Light effects'")
+N1020=["Light effects are much smoother. Colours and brightness now glide a little at a time, about five times a second, instead of jumping from one to the next.",
+"Candle and Fireplace flicker more softly, and Breathe is slower and gentler.",
+"New start-up sound: a short music-box run with a few fireside crackles. In Settings, under Pop-ups and sound, you can play it or switch back to the old Soft swell."]
+rep("APP_VERSION='10.1.1'","APP_VERSION='10.2.0'")
+rep("'10.1.1':{t:'Effects button'","'10.2.0':{t:'Smoother effects',items:"+_j.dumps(N1020)+"},\n  '10.1.1':{t:'Effects button'")
