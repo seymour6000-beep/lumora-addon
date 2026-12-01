@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-design="nocturne">
+<html lang="en" data-design="harbour">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -327,6 +327,7 @@ section>h2:first-child::before{width:10px;height:10px;border-radius:3px;transfor
 :root[data-design="lighthouse"]{color-scheme:dark;--bg:#121418;--surface:#1b1e24;--raise:#252931;--ink:#f2f2ee;--muted:#a8abb2;--line:#31353e;--accent:#f5d04a;--accent2:#e5534b;--onaccent:#15130a;--off:#2b2f37;--knob:#ffffff;--ok:#7be0a8;--warn:#f5d04a;--bad:#ff8c80;--info:#8cc4ff}
 :root[data-design="driftwood"]{color-scheme:light;--bg:#f3eee6;--surface:#fbf8f3;--raise:#ffffff;--ink:#2e2418;--muted:#6e5f4c;--line:#e0d6c6;--accent:#8a6232;--accent2:#4f7a86;--onaccent:#ffffff;--off:#e6ddcf;--knob:#ffffff;--ok:#1e7a4c;--warn:#8a5600;--bad:#b3261e;--info:#1d5fc4}
 :root[data-design="high contrast"]{color-scheme:dark;--bg:#000000;--surface:#0b0b0b;--raise:#161616;--ink:#ffffff;--muted:#e0e0e0;--line:#8a8a8a;--accent:#ffe600;--accent2:#00e5ff;--onaccent:#000000;--off:#333333;--knob:#ffffff;--ok:#7dffb0;--warn:#ffe600;--bad:#ff8a8a;--info:#9bd0ff}
+:root[data-design="nocturne"],:root:not([data-design]){color-scheme:dark;--bg:#0a1822;--surface:#10242f;--raise:#17313e;--ink:#e9f2f4;--muted:#88a7b2;--line:#1f3a48;--accent:#ffc04d;--accent2:#7cc4ff;--onaccent:#1c1300;--off:#1d3745;--knob:#e9f2f4;--ok:#5fd7a6;--warn:#ffc04d;--bad:#ff7a6b;--info:#7cc4ff}
 :root[data-design="midnight glass"]{color-scheme:dark;--bg:#120e24;--surface:#1c1736;--raise:#262047;--ink:#efeaff;--muted:#a79fd0;--line:#ffffff1f;--accent:#a78bfa;--accent2:#f0abfc;--onaccent:#12082a;--off:#2d2652;--knob:#ffffff;--ok:#7be0a8;--warn:#ffc561;--bad:#ff8d7a;--info:#9cc8ff}
 :root[data-design="hearth"]{color-scheme:dark;--bg:#17100d;--surface:#241915;--raise:#31231d;--ink:#fbefe1;--muted:#c3a996;--line:#4a362c;--accent:#ffb457;--accent2:#ff7f5e;--onaccent:#2a1500;--off:#3b2a22;--knob:#fff6ea;--ok:#8bdca7;--warn:#ffc561;--bad:#ff8d7a;--info:#9cc8ff}
 :root[data-design="snowy christmas"]{color-scheme:light;--bg:#f2f6f8;--surface:#ffffff;--raise:#ffffff;--ink:#1c2630;--muted:#5a6875;--line:#d8e1e7;--accent:#d8324a;--accent2:#2e8b57;--onaccent:#ffffff;--off:#dde5ea;--knob:#ffffff;--ok:#1e7a4c;--warn:#8a5600;--bad:#b3261e;--info:#1d5fc4}
@@ -412,6 +413,11 @@ html[data-tv="1"] .hbq{display:none}
 :root[data-motion="reduced"] [class^="bgx-"] i,:root[data-motion="reduced"] [class^="bgx-"]::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){[class^="bgx-"] i,[class^="bgx-"]::before{animation:none!important}}
 @media (max-width:420px){.tabs{gap:3px;padding:6px 8px 6px;max-width:calc(100vw - 8px)}}
+
+html[data-tv="1"]{--dockh:220px}
+html[data-tv="1"] .legend{bottom:150px}
+.legend{bottom:calc(var(--dockh) - 8px)}
+
 
 </style>
 </head>
@@ -2732,7 +2738,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='11.0.0';
+const APP_VERSION='11.0.1';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -5105,6 +5111,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '11.0.1':{t:'Harbour fixes',items:["Picking a design while Follow my device is on now sticks, and is kept for that time of day.", "Turning Christmas off no longer keeps the other seasons off.", "Nocturne has its own navy look again instead of matching Hearth.", "On a TV the remote help bar no longer covers the dock.", "The Windows app has the lighthouse icon."]},
   '11.0.0':{t:'Welcome to Harbour',items:["Kindlewick is now Harbour, with a new look, a lighthouse logo and the Bricolage Grotesque and Inter fonts. Your lights, routines, settings, sign-ins and Home Assistant scenes are all kept.", "The dock is one glass shelf now. It has an All lights off button, shows what music is playing and shows the time, temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! when there is a weather warning.", "Eight new designs: Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. The Kindlewick designs are still there, plus Midnight glass, Hearth and Snowy Christmas.", "Follow my device: Harbour can switch between your light and dark design with your phone or computer.", "More seasons: Valentine\u2019s, St. Patrick\u2019s, Easter, Canada Day and Halloween change the colours by themselves, and New Year\u2019s Eve turns them gold. Christmas works as before.", "Ten new backgrounds: Fundy tides, Lighthouse beam, Northern lights curtain, Sea glass, Falling maple leaves, Rain on the window, Frost crystals, Snow globe, Harbour at night and Crackling fireplace.", "Snooze pop-up alerts and beeps from the bell for an hour, four hours or until morning. Phone alerts still go out.", "Sounds are quieter from 10 pm to 7 am.", "Ctrl+K now finds settings too."]},
   '10.3.0':{t:'Back to normal, and a new Christmas',items:["New Screen resolution setting (Settings): Automatic, 1080p, 1440p, 4K or 8K. It scales the whole app so it fills big screens instead of sitting small in the middle. Automatic picks a size from your screen.", "Effects now remember how the light looked before. Turn a light off while an effect is running and it comes back on in its normal colour and brightness, not the effect's. The same goes for stopping the effect.", "You can now see the timer. Lights show \u201cOff in 8 min\u201d while an auto-off timer runs, and group buttons show the time left too.", "A new Christmas look: a pine garland with bows and twinkling lights across the top, softer falling snow, a Santa hat on the logo, and \u201cMerry Christmas\u201d on the big days.", "Pop-up messages are easier to read, with a calmer card that matches the rest of the app."]},
   '10.2.1':{t:'Quieter start-up',items:["The start-up sound is quieter."]},
@@ -6026,7 +6033,8 @@ $('splash').onclick=endSplash; setTimeout(endSplash,1800);
     if(m===10&&day>=24) return ['halloween','Halloween'];
     return null;
   }
-  const seasonsOn=()=>ls.get('hub-seasonal','auto')!=='off';
+  const seasonYear=d=>d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
+  const seasonsOn=()=>{ if(ls.get('hub-seasonal','auto')!=='off') return true; const y=ls.get('hub-seasonal-yr',''); return !!y&&y!==String(seasonYear(new Date())); };
   function applySeason(){
     const d=new Date(), q=new URLSearchParams(location.search).get('season');
     root.dataset.ny=(seasonsOn()&&((d.getMonth()===11&&d.getDate()===31)||(d.getMonth()===0&&d.getDate()===1)))||q==='newyear'?'1':'';
@@ -6045,14 +6053,14 @@ $('splash').onclick=endSplash; setTimeout(endSplash,1800);
     const head=(before,txt)=>{ const b=box.querySelector('.dbtn[data-n="'+before+'"]'); if(!b) return; const h=document.createElement('div'); h.className='hbdg'; h.textContent=txt; b.before(h); };
     head('Harbour','New for Harbour'); head('Nocturne','From Kindlewick'); head('Snowy Christmas','For the holidays');
     const row=document.createElement('label'); row.className='hbfollow';
-    row.innerHTML='<span>Follow my device: light by day, dark at night<br><span class="sub">Uses the last light and dark designs you picked</span></span><button type="button" class="sw" role="switch" aria-label="Follow my device"><i></i></button>';
+    row.innerHTML='<span>Follow my device: light by day, dark at night<br><span class="sub">While this is on, the design you pick is kept for that time of day</span></span><button type="button" class="sw" role="switch" aria-label="Follow my device"><i></i></button>';
     box.after(row);
     const sw=row.querySelector('.sw'), mq=matchMedia('(prefers-color-scheme: dark)');
     const on=()=>ls.get('hub-follow','0')==='1';
     const paint=()=>{ sw.classList.toggle('on',on()); sw.setAttribute('aria-checked',String(on())); };
     const follow=()=>{ if(!on()) return; const want=mq.matches?ls.get('hub-dark','Harbour'):ls.get('hub-light','Sea glass'); if(typeof setDesign==='function') setDesign(want); };
     sw.onclick=e=>{ e.preventDefault(); ls.set('hub-follow',on()?'0':'1'); paint(); follow(); };
-    box.addEventListener('click',e=>{ const b=e.target.closest('.dbtn'); if(!b) return; ls.set(isLight(b.dataset.n)?'hub-light':'hub-dark',b.dataset.n); if(on()) setTimeout(follow,0); });
+    box.addEventListener('click',e=>{ const b=e.target.closest('.dbtn'); if(!b) return; ls.set(on()?(mq.matches?'hub-dark':'hub-light'):(isLight(b.dataset.n)?'hub-light':'hub-dark'),b.dataset.n); });
     if(mq.addEventListener) mq.addEventListener('change',follow);
     paint(); follow();
   }

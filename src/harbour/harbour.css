@@ -14,6 +14,7 @@ section>h2:first-child::before{width:10px;height:10px;border-radius:3px;transfor
 :root[data-design="lighthouse"]{color-scheme:dark;--bg:#121418;--surface:#1b1e24;--raise:#252931;--ink:#f2f2ee;--muted:#a8abb2;--line:#31353e;--accent:#f5d04a;--accent2:#e5534b;--onaccent:#15130a;--off:#2b2f37;--knob:#ffffff;--ok:#7be0a8;--warn:#f5d04a;--bad:#ff8c80;--info:#8cc4ff}
 :root[data-design="driftwood"]{color-scheme:light;--bg:#f3eee6;--surface:#fbf8f3;--raise:#ffffff;--ink:#2e2418;--muted:#6e5f4c;--line:#e0d6c6;--accent:#8a6232;--accent2:#4f7a86;--onaccent:#ffffff;--off:#e6ddcf;--knob:#ffffff;--ok:#1e7a4c;--warn:#8a5600;--bad:#b3261e;--info:#1d5fc4}
 :root[data-design="high contrast"]{color-scheme:dark;--bg:#000000;--surface:#0b0b0b;--raise:#161616;--ink:#ffffff;--muted:#e0e0e0;--line:#8a8a8a;--accent:#ffe600;--accent2:#00e5ff;--onaccent:#000000;--off:#333333;--knob:#ffffff;--ok:#7dffb0;--warn:#ffe600;--bad:#ff8a8a;--info:#9bd0ff}
+:root[data-design="nocturne"],:root:not([data-design]){color-scheme:dark;--bg:#0a1822;--surface:#10242f;--raise:#17313e;--ink:#e9f2f4;--muted:#88a7b2;--line:#1f3a48;--accent:#ffc04d;--accent2:#7cc4ff;--onaccent:#1c1300;--off:#1d3745;--knob:#e9f2f4;--ok:#5fd7a6;--warn:#ffc04d;--bad:#ff7a6b;--info:#7cc4ff}
 :root[data-design="midnight glass"]{color-scheme:dark;--bg:#120e24;--surface:#1c1736;--raise:#262047;--ink:#efeaff;--muted:#a79fd0;--line:#ffffff1f;--accent:#a78bfa;--accent2:#f0abfc;--onaccent:#12082a;--off:#2d2652;--knob:#ffffff;--ok:#7be0a8;--warn:#ffc561;--bad:#ff8d7a;--info:#9cc8ff}
 :root[data-design="hearth"]{color-scheme:dark;--bg:#17100d;--surface:#241915;--raise:#31231d;--ink:#fbefe1;--muted:#c3a996;--line:#4a362c;--accent:#ffb457;--accent2:#ff7f5e;--onaccent:#2a1500;--off:#3b2a22;--knob:#fff6ea;--ok:#8bdca7;--warn:#ffc561;--bad:#ff8d7a;--info:#9cc8ff}
 :root[data-design="snowy christmas"]{color-scheme:light;--bg:#f2f6f8;--surface:#ffffff;--raise:#ffffff;--ink:#1c2630;--muted:#5a6875;--line:#d8e1e7;--accent:#d8324a;--accent2:#2e8b57;--onaccent:#ffffff;--off:#dde5ea;--knob:#ffffff;--ok:#1e7a4c;--warn:#8a5600;--bad:#b3261e;--info:#1d5fc4}
@@ -99,3 +100,8 @@ html[data-tv="1"] .hbq{display:none}
 :root[data-motion="reduced"] [class^="bgx-"] i,:root[data-motion="reduced"] [class^="bgx-"]::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){[class^="bgx-"] i,[class^="bgx-"]::before{animation:none!important}}
 @media (max-width:420px){.tabs{gap:3px;padding:6px 8px 6px;max-width:calc(100vw - 8px)}}
+
+html[data-tv="1"]{--dockh:220px}
+html[data-tv="1"] .legend{bottom:150px}
+.legend{bottom:calc(var(--dockh) - 8px)}
+

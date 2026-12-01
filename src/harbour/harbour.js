@@ -17,7 +17,8 @@
     if(m===10&&day>=24) return ['halloween','Halloween'];
     return null;
   }
-  const seasonsOn=()=>ls.get('hub-seasonal','auto')!=='off';
+  const seasonYear=d=>d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
+  const seasonsOn=()=>{ if(ls.get('hub-seasonal','auto')!=='off') return true; const y=ls.get('hub-seasonal-yr',''); return !!y&&y!==String(seasonYear(new Date())); };
   function applySeason(){
     const d=new Date(), q=new URLSearchParams(location.search).get('season');
     root.dataset.ny=(seasonsOn()&&((d.getMonth()===11&&d.getDate()===31)||(d.getMonth()===0&&d.getDate()===1)))||q==='newyear'?'1':'';
@@ -36,14 +37,14 @@
     const head=(before,txt)=>{ const b=box.querySelector('.dbtn[data-n="'+before+'"]'); if(!b) return; const h=document.createElement('div'); h.className='hbdg'; h.textContent=txt; b.before(h); };
     head('Harbour','New for Harbour'); head('Nocturne','From Kindlewick'); head('Snowy Christmas','For the holidays');
     const row=document.createElement('label'); row.className='hbfollow';
-    row.innerHTML='<span>Follow my device: light by day, dark at night<br><span class="sub">Uses the last light and dark designs you picked</span></span><button type="button" class="sw" role="switch" aria-label="Follow my device"><i></i></button>';
+    row.innerHTML='<span>Follow my device: light by day, dark at night<br><span class="sub">While this is on, the design you pick is kept for that time of day</span></span><button type="button" class="sw" role="switch" aria-label="Follow my device"><i></i></button>';
     box.after(row);
     const sw=row.querySelector('.sw'), mq=matchMedia('(prefers-color-scheme: dark)');
     const on=()=>ls.get('hub-follow','0')==='1';
     const paint=()=>{ sw.classList.toggle('on',on()); sw.setAttribute('aria-checked',String(on())); };
     const follow=()=>{ if(!on()) return; const want=mq.matches?ls.get('hub-dark','Harbour'):ls.get('hub-light','Sea glass'); if(typeof setDesign==='function') setDesign(want); };
     sw.onclick=e=>{ e.preventDefault(); ls.set('hub-follow',on()?'0':'1'); paint(); follow(); };
-    box.addEventListener('click',e=>{ const b=e.target.closest('.dbtn'); if(!b) return; ls.set(isLight(b.dataset.n)?'hub-light':'hub-dark',b.dataset.n); if(on()) setTimeout(follow,0); });
+    box.addEventListener('click',e=>{ const b=e.target.closest('.dbtn'); if(!b) return; ls.set(on()?(mq.matches?'hub-dark':'hub-light'):(isLight(b.dataset.n)?'hub-light':'hub-dark'),b.dataset.n); });
     if(mq.addEventListener) mq.addEventListener('change',follow);
     paint(); follow();
   }

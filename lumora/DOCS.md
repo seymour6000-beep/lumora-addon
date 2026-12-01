@@ -268,10 +268,19 @@ Kindlewick is now **Harbour**. Only the visible name changed: the add-on slug (`
 - **New look:** a lighthouse logo, Bricolage Grotesque and Inter fonts, and the new Harbour design. On first open Harbour picks the Harbour design (or Sea glass if your device is in light mode). You can switch back any time in Settings, Home and look.
 - **Upgraded dock:** one glass shelf with an All lights off button, what's playing, the time, the temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! during a weather warning. On phones the extras are hidden so the icons still fit on one row.
 - **24 designs:** new ones are Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. Kindlewick's are kept, plus Midnight glass, Hearth and Snowy Christmas. **Follow my device** switches between your last light and dark design.
-- **Seasons:** besides Christmas, Valentine's (Feb 10–14), St. Patrick's (Mar 14–17), Easter (Good Friday to Easter Monday), Canada Day (Jun 28–Jul 1) and Halloween (Oct 24–31) change the accent colours by themselves, and New Year's Eve and Day turn them gold. Turning the Christmas theme off turns these off too.
+- **Seasons:** besides Christmas, Valentine's (Feb 10–14), St. Patrick's (Mar 14–17), Easter (Good Friday to Easter Monday), Canada Day (Jun 28–Jul 1) and Halloween (Oct 24–31) change the accent colours by themselves, and New Year's Eve and Day turn them gold. Turning the Christmas theme off also skips the New Year gold that season; the other seasons still come.
 - **10 new backgrounds:** Fundy tides, Lighthouse beam, Northern lights curtain, Sea glass, Falling maple leaves, Rain on the window, Frost crystals, Snow globe, Harbour at night and Crackling fireplace.
 - **Snooze** pop-up alerts and beeps from the bell (1 hour, 4 hours, until 7 am). Phone alerts still go out.
 - Sounds play at 40% of your volume from 10 pm to 7 am.
 - Ctrl+K finds settings as well as pages, scenes and lights.
 
 The Windows and TV apps still show their old names until they are updated. The front-end changes live in `src/harbour/` (`apply.py` turns the 10.3 page into Harbour).
+
+## Harbour 11.0.1
+
+- Fixed: picking a design while **Follow my device** was on was undone straight away. The design you pick is now used and kept for that time of day.
+- Fixed: turning Christmas off kept Valentine's, Easter and the other seasons off for good. It now only lasts for that Christmas.
+- Fixed: Nocturne and Hearth looked the same. Nocturne is back to its own navy and amber look.
+- Fixed: on a TV the remote help bar sat on top of the dock and the bottom of each page was hidden behind it.
+- The page opens in Harbour colours straight away instead of flashing the old ones.
+- The Windows app has the lighthouse icon on the taskbar, Start menu, tray and its sign-in screen. It updates itself once GitHub has built it (about 10 minutes).

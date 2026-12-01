@@ -48,6 +48,8 @@ open(os.path.join(here, 'logo.svg'), 'w').write(svg)
 rep('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Nunito:wght@500;600;700;800&display=swap',
     'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700;800&display=swap')
 
+rep('<html lang="en" data-design="nocturne">','<html lang="en" data-design="harbour">')
+
 # 4. designs: new ones first, Kindlewick's kept, holiday one last
 rep("const DESIGNS=[['Nocturne','#8c9bff','#0a0912']",
     "const DESIGNS=[['Harbour','#e0a458','#0e1a24'],['Northern lights','#6cf2b0','#071522'],['Sea glass','#2e8c80','#e7f2ef'],['Maple','#e2553b','#1a0f0c'],['Blizzard','#2f6fb8','#eef4fa'],['Lighthouse','#f5d04a','#121418'],['Driftwood','#8a6232','#f3eee6'],['High contrast','#ffe600','#000000'],['Nocturne','#8c9bff','#0a0912']")
@@ -73,7 +75,7 @@ i = s.rfind('</script>\n</body>'); assert i > 0
 s = s[:i] + rd('harbour.js') + s[i:]
 
 # 8. version and What's new
-rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.0.0';")
+rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.0.1';")
 notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the Bricolage Grotesque and Inter fonts. Your lights, routines, settings, sign-ins and Home Assistant scenes are all kept.",
          "The dock is one glass shelf now. It has an All lights off button, shows what music is playing and shows the time, temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! when there is a weather warning.",
          "Eight new designs: Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. The Kindlewick designs are still there, plus Midnight glass, Hearth and Snowy Christmas.",
@@ -83,7 +85,8 @@ notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the 
          "Snooze pop-up alerts and beeps from the bell for an hour, four hours or until morning. Phone alerts still go out.",
          "Sounds are quieter from 10 pm to 7 am.",
          "Ctrl+K now finds settings too."]
-rep("  '10.3.0':{t:", "  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
+fixes = ["Picking a design while Follow my device is on now sticks, and is kept for that time of day.","Turning Christmas off no longer keeps the other seasons off.","Nocturne has its own navy look again instead of matching Hearth.","On a TV the remote help bar no longer covers the dock.","The Windows app has the lighthouse icon."]
+rep("  '10.3.0':{t:", "  '11.0.1':{t:'Harbour fixes',items:" + json.dumps(fixes) + "},\n  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
 
 open(out, 'w', encoding='utf-8').write(s)
 print('Harbour written:', out, len(s), 'bytes')
