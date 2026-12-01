@@ -149,3 +149,9 @@ N1003=["Turning lights back on from Alexa (or a wall switch) after a fade-off no
 "Fixed the “Cannot read properties of null” problem that showed up after tapping a group button."]
 rep("APP_VERSION='10.0.2'","APP_VERSION='10.0.3'")
 rep("'10.0.2':{t:'Longer videos only'","'10.0.3':{t:'Timers and Alexa fix',items:"+_j.dumps(N1003)+"},\n  '10.0.2':{t:'Longer videos only'")
+N1010=["Light effects. Every light has an Effects button. Pick Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twinkle, Rainbow or Party, or one of the Christmas ones: Christmas, Candy cane and Snowy night.",
+"Make your own: choose up to four colours and a style (fade, jump, twinkle or breathe). You can set the speed and brightness for any effect.",
+"Effects keep running on the server, even with this page closed. Turning the light on or off, or moving its slider, ends the effect.",
+"Effects change colour gently and never flash quickly."]
+rep("APP_VERSION='10.0.3'","APP_VERSION='10.1.0'")
+rep("'10.0.3':{t:'Timers and Alexa fix'","'10.1.0':{t:'Light effects',items:"+_j.dumps(N1010)+"},\n  '10.0.3':{t:'Timers and Alexa fix'")

@@ -4,6 +4,7 @@ rep("""      if(s){ d.on=s.on; d.bri=s.bri; d.color=s.color; if(s.temp) d.temp=s
         if(!('on' in c)) d.on=s.on; if(!('bri' in c)) d.bri=s.bri;
         if(!('color' in c)&&s.color){ if(h&&h.color&&colorNear(h.color,s.color)){ /* rounding by the bulb: keep the colour that was picked */ } else { d.color=s.color; if(h) h.color=null; } }
         if(!('temp' in c)&&s.temp) d.temp=s.temp;
+        d.effect=s.effect||null;
       }""")
 rep("""  const DEVICE_FIELDS=['on','bri','color','temp'];""","""  const DEVICE_FIELDS=['on','bri','color','temp'];
   /* what you just asked a light to do is kept on screen for a few seconds, because bulbs and Home Assistant take a moment to report it back */

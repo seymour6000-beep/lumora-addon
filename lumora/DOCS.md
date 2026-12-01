@@ -242,3 +242,6 @@ YouTube alerts skip Shorts and any video 6 minutes or shorter.
 
 ## Kindlewick 10.0.3
 Lights switched on from Alexa after a fade-off return to their old brightness. Rooms and groups have an auto-off timer. Fixed an error when tapping a group button.
+
+## Kindlewick 10.1
+Light effects: presets (Candle, Fireplace, Breathe, Sunset, Ocean, Aurora, Twinkle, Rainbow, Party), Christmas presets (Christmas, Candy cane, Snowy night) and a custom effect. They run on the server and stop when the light is turned on, off or dimmed by hand.

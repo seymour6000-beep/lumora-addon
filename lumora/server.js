@@ -11,6 +11,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const haAdapter = require('./adapters/homeassistant');
+const FX = require('./adapters/fxcore.js');
 const VERSION = require('./package.json').version;
 
 const truthy = (v) => /^(1|true|yes|on)$/i.test(String(v || ''));
@@ -494,6 +495,39 @@ function createApp(userConfig = {}) {
     histDirty = true;
   }
   function saveHistory() { if (!histDirty) return; histDirty = false; try { store.write(histFile, hist); } catch (e) { console.error('History save failed:', e.message); } }
+
+  /* light effects: Kindlewick keeps stepping a light through a recipe (candle, rainbow, Christmas...) until someone sets the light themselves */
+  const fxFile = path.join(cfg.dataDir, 'effects.json');
+  const fxSpecs = store.read(fxFile, {}), fxRun = new Map();
+  const fxSave = () => { try { store.write(fxFile, fxSpecs); } catch (e) { /* ignore */ } };
+  const rawSet = ha ? ha.setLight.bind(ha) : null;
+  function fxStop(id, forget = true) {
+    const r = fxRun.get(id); if (r) { r.stop = true; clearTimeout(r.timer); fxRun.delete(id); }
+    if (forget && fxSpecs[id]) { delete fxSpecs[id]; fxSave(); }
+  }
+  function fxStart(id, spec) {
+    const clean = FX.clean(spec); if (!clean || !ha) return null;
+    fxStop(id, false); fxSpecs[id] = clean; fxSave();
+    const run = { stop: false, m: FX.make(clean), fails: 0, first: true, timer: null };
+    fxRun.set(id, run);
+    const tick = async () => {
+      if (run.stop) return;
+      let wait = 1000;
+      try {
+        const st = run.m.step(), patch = Object.assign({}, st.patch);
+        if (run.first) { patch.on = true; delete patch.fade; run.first = false; }
+        await rawSet(id, patch); run.fails = 0; wait = st.wait;
+      } catch (e) { if (++run.fails >= 6) { log('effect stopped, the light is not answering:', id); fxStop(id); return; } wait = 3000; }
+      if (!run.stop) { run.timer = setTimeout(tick, wait); if (run.timer.unref) run.timer.unref(); }
+    };
+    tick();
+    return clean;
+  }
+  if (ha) {
+    /* any other command to a light (the app, a schedule, a sleep fade) ends its effect */
+    ha.setLight = (id, patch) => { fxStop(id); return rawSet(id, patch); };
+    const fxBoot = setTimeout(() => { for (const [id, sp] of Object.entries(fxSpecs)) fxStart(id, sp); }, 4000); fxBoot.unref();
+  }
   const histTimer = setInterval(saveHistory, 60000); histTimer.unref();
   function historyView(n) {
     const out = [], now = Date.now();
@@ -1392,7 +1426,17 @@ function createApp(userConfig = {}) {
         if (p === '/api/devices/state' && method === 'POST') {
           const b = await readJson(req);
           const ids = Array.isArray(b.ids) ? b.ids.filter((x) => ha.isLightId(x)).slice(0, 100) : [];
-          return json(req, res, 200, { states: await ha.states(ids) });
+          const sts = await ha.states(ids); for (const id of Object.keys(sts)) sts[id].effect = fxSpecs[id] || null;
+          return json(req, res, 200, { states: sts });
+        }
+        if ((m = p.match(/^\/api\/devices\/([a-z0-9_.]{1,110})\/effect$/)) && method === 'POST') {
+          const id = m[1];
+          if (!ha.isLightId(id)) return fail(req, res, 400, 'bad_id', 'That is not a light.');
+          const b = await readJson(req);
+          if (b.stop) { fxStop(id); return json(req, res, 200, { ok: true, effect: null }); }
+          const eff = fxStart(id, b.spec);
+          if (!eff) return fail(req, res, 400, 'bad_effect', 'Pick an effect from the list.');
+          return json(req, res, 200, { ok: true, effect: eff });
         }
         if ((m = p.match(/^\/api\/devices\/([a-z0-9_.]{1,110})\/set$/)) && method === 'POST') {
           const id = m[1];
@@ -1464,7 +1508,7 @@ function createApp(userConfig = {}) {
   return {
     server, store, cfg, hasAdapter: !!ha, checkUpdate,
     parseAlerts, scanSchool, parseForecast, isLanIp, notifyTick, onLiveEvent, live, recordHistory, historyView, saveHistory, auto,
-    close() { saveHistory(); if (auto) auto.close(); clearInterval(autoFlush); clearInterval(histTimer); clearInterval(secFlush); clearTimeout(secTimer); saveSecurityNow(); if (voiceTimer) clearInterval(voiceTimer); if (voiceFirst) clearTimeout(voiceFirst); clearInterval(sweepT); clearInterval(tidy); if (recTimer) clearInterval(recTimer); live.closed = true; clearTimeout(live.timer); clearTimeout(nudgeT); clearInterval(sseKeep); if (live.probeTimer) clearInterval(live.probeTimer); try { live.ws && live.ws.close(); } catch (e) { /* ignore */ } for (const r of sse) { try { r.end(); } catch (e) { /* ignore */ } } if (notifyTimer) clearInterval(notifyTimer); if (updTimer) clearInterval(updTimer); if (updFirst) clearTimeout(updFirst); store.flush(); return new Promise((r) => server.close(() => r())); },
+    close() { for (const id of [...fxRun.keys()]) fxStop(id, false); saveHistory(); if (auto) auto.close(); clearInterval(autoFlush); clearInterval(histTimer); clearInterval(secFlush); clearTimeout(secTimer); saveSecurityNow(); if (voiceTimer) clearInterval(voiceTimer); if (voiceFirst) clearTimeout(voiceFirst); clearInterval(sweepT); clearInterval(tidy); if (recTimer) clearInterval(recTimer); live.closed = true; clearTimeout(live.timer); clearTimeout(nudgeT); clearInterval(sseKeep); if (live.probeTimer) clearInterval(live.probeTimer); try { live.ws && live.ws.close(); } catch (e) { /* ignore */ } for (const r of sse) { try { r.end(); } catch (e) { /* ignore */ } } if (notifyTimer) clearInterval(notifyTimer); if (updTimer) clearInterval(updTimer); if (updFirst) clearTimeout(updFirst); store.flush(); return new Promise((r) => server.close(() => r())); },
   };
 }
 
