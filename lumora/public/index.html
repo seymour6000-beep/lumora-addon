@@ -2744,7 +2744,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='11.0.2';
+const APP_VERSION='11.0.3';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -3724,7 +3724,7 @@ const HEALTH={server:true,ha:null};
     try{
       const d=new Date(), yr=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
       const done=localStorage.getItem('hub-xmas-set');
-      if(inSeason(d)&&pref()!=='off'&&document.body.dataset.auth==='in'&&done!==String(yr)){
+      if(false&&done!==String(yr)){
         const sun=hasLoc();
         const add=(id,name,t,acts)=>{ if(!rules.some(r=>r.id===id)) rules.push({id,on:true,name,t,c:[],acts,once:false,last:null,count:0}); };
         add('xmas-on','Christmas lights at sunset',sun?{type:'sun',which:'sunset',off:0}:{type:'time',at:'16:30',days:ALLDAYS},[{k:'scene',name:'Christmas'}]);
@@ -5117,6 +5117,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '11.0.3':{t:'Christmas routines off',items:["Harbour no longer adds the three Christmas routines by itself. They turned every light on in red at sunset and switched them all to green at 8 pm. The ones already added are switched off; turn any back on in Routines if you want it."]},
   '11.0.2':{t:'HD logo',items:["A new, more detailed lighthouse logo: a glowing lamp, light beams, a night sky and waves, sharp on big screens and 4K TVs. The app icons and the Windows taskbar icon use it too."]},
   '11.0.1':{t:'Harbour fixes',items:["Picking a design while Follow my device is on now sticks, and is kept for that time of day.", "Turning Christmas off no longer keeps the other seasons off.", "Nocturne has its own navy look again instead of matching Hearth.", "On a TV the remote help bar no longer covers the dock.", "The Windows app has the lighthouse icon."]},
   '11.0.0':{t:'Welcome to Harbour',items:["Kindlewick is now Harbour, with a new look, a lighthouse logo and the Bricolage Grotesque and Inter fonts. Your lights, routines, settings, sign-ins and Home Assistant scenes are all kept.", "The dock is one glass shelf now. It has an All lights off button, shows what music is playing and shows the time, temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! when there is a weather warning.", "Eight new designs: Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. The Kindlewick designs are still there, plus Midnight glass, Hearth and Snowy Christmas.", "Follow my device: Harbour can switch between your light and dark design with your phone or computer.", "More seasons: Valentine\u2019s, St. Patrick\u2019s, Easter, Canada Day and Halloween change the colours by themselves, and New Year\u2019s Eve turns them gold. Christmas works as before.", "Ten new backgrounds: Fundy tides, Lighthouse beam, Northern lights curtain, Sea glass, Falling maple leaves, Rain on the window, Frost crystals, Snow globe, Harbour at night and Crackling fireplace.", "Snooze pop-up alerts and beeps from the bell for an hour, four hours or until morning. Phone alerts still go out.", "Sounds are quieter from 10 pm to 7 am.", "Ctrl+K now finds settings too."]},

@@ -384,6 +384,18 @@ function createApp(userConfig = {}) {
   const inQuiet = (w, now) => { const q = w && w.quiet; if (!q || !q.on || !/^\d\d:\d\d$/.test(q.from || '') || !/^\d\d:\d\d$/.test(q.to || '')) return false; const cur = hhmmFmt.format(now); return q.from <= q.to ? (cur >= q.from && cur < q.to) : (cur >= q.from || cur < q.to); };
   const niceDur = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' min' : (Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '')); };
   const readJson2 = (k, d) => { try { const v = JSON.parse(store.db.data[k]); return v == null ? d : v; } catch (e) { return d; } };
+  /* Harbour 11.0.3: the Christmas routines the app used to add by itself (all lights red at sunset, green at 8 pm, off at 11 pm)
+     are switched off once. They stay in Routines so they can be switched back on; nothing adds them any more. */
+  try {
+    store.db.flags = store.db.flags || {};
+    if (!store.db.flags.xmasOff1103) {
+      const rs = readJson2('hub-rules', []); let n = 0;
+      if (Array.isArray(rs)) rs.forEach((r) => { if (r && /^xmas-/.test(String(r.id)) && r.on !== false) { r.on = false; n++; } });
+      if (n) { store.db.data['hub-rules'] = JSON.stringify(rs); store.db.rev++; }
+      store.db.flags.xmasOff1103 = Date.now(); store.saveDb();
+      if (n) console.log('[harbour] switched off ' + n + ' Christmas routine(s) that were added automatically');
+    }
+  } catch (e) { /* leave routines as they are */ }
   async function notifyTick() {
     if (!ha) return;
     const n = readJson2('hub-notify', {});

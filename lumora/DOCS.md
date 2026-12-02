@@ -289,3 +289,7 @@ The Windows and TV apps still show their old names until they are updated. The f
 
 - **HD logo:** a more detailed lighthouse with a glowing lamp, light beams, a night sky, a rock and waves. It is drawn as a vector, so it stays sharp at any size, from the header to a 4K TV. The home-screen icons, the Windows taskbar and Start menu icon (up to 256 × 256) and the Windows app's own window icon (1024 × 1024) are all made from it. The browser tab and the smallest taskbar sizes use a simpler lighthouse so they stay clear.
 - Fixed: the logo sat small inside Kindlewick's old orange badge. It now shows full size on the start-up screen, sign-in and top bar.
+
+## Harbour 11.0.3
+
+- Fixed: since December 1 the app added three Christmas routines by itself (all lights on in red at sunset, all switched to green at 8 pm, all off at 11 pm). They acted on every light in the house, and deleting them didn't stick because each phone, computer or TV added them again. Harbour no longer adds them, and the ones already added are switched off once when the add-on updates. They stay in Routines, so you can switch any of them back on, and they won't be switched off again.
