@@ -66,7 +66,7 @@ i = s.rfind('</script>\n</body>'); assert i > 0
 s = s[:i] + rd('harbour.js') + s[i:]
 
 # 8. version and What's new
-rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.0.3';")
+rep("const APP_VERSION='10.3.0';", "const APP_VERSION='11.1.0';")
 notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the Bricolage Grotesque and Inter fonts. Your lights, routines, settings, sign-ins and Home Assistant scenes are all kept.",
          "The dock is one glass shelf now. It has an All lights off button, shows what music is playing and shows the time, temperature and how many lights are on. Activity shows a count of alerts and Sky shows a ! when there is a weather warning.",
          "Eight new designs: Harbour, Northern lights, Sea glass, Maple, Blizzard, Lighthouse, Driftwood and High contrast. The Kindlewick designs are still there, plus Midnight glass, Hearth and Snowy Christmas.",
@@ -77,7 +77,7 @@ notes = ["Kindlewick is now Harbour, with a new look, a lighthouse logo and the 
          "Sounds are quieter from 10 pm to 7 am.",
          "Ctrl+K now finds settings too."]
 fixes = ["Picking a design while Follow my device is on now sticks, and is kept for that time of day.","Turning Christmas off no longer keeps the other seasons off.","Nocturne has its own navy look again instead of matching Hearth.","On a TV the remote help bar no longer covers the dock.","The Windows app has the lighthouse icon."]
-rep("  '10.3.0':{t:", "  '11.0.3':{t:'Christmas routines off',items:[\"Harbour no longer adds the three Christmas routines by itself. They turned every light on in red at sunset and switched them all to green at 8 pm. The ones already added are switched off; turn any back on in Routines if you want it.\"]},\n  '11.0.2':{t:'HD logo',items:[\"A new, more detailed lighthouse logo: a glowing lamp, light beams, a night sky and waves, sharp on big screens and 4K TVs. The app icons and the Windows taskbar icon use it too.\"]},\n  '11.0.1':{t:'Harbour fixes',items:" + json.dumps(fixes) + "},\n  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
+rep("  '10.3.0':{t:", "  '11.1.0':{t:'Your car, and staying signed in',items:[\"Harbour can read a Ford that's linked to Home Assistant (fuel, range, locks, tires) and pass it to Alloy on your PC. It only reads, and never says where the car is.\", \"TVs and PCs linked with a code stay signed in for as long as you use them, instead of asking again every 30 days.\"]},\n  '11.0.3':{t:'Christmas routines off',items:[\"Harbour no longer adds the three Christmas routines by itself. They turned every light on in red at sunset and switched them all to green at 8 pm. The ones already added are switched off; turn any back on in Routines if you want it.\"]},\n  '11.0.2':{t:'HD logo',items:[\"A new, more detailed lighthouse logo: a glowing lamp, light beams, a night sky and waves, sharp on big screens and 4K TVs. The app icons and the Windows taskbar icon use it too.\"]},\n  '11.0.1':{t:'Harbour fixes',items:" + json.dumps(fixes) + "},\n  '11.0.0':{t:'Welcome to Harbour',items:" + json.dumps(notes) + "},\n  '10.3.0':{t:")
 
 open(out, 'w', encoding='utf-8').write(s)
 print('Harbour written:', out, len(s), 'bytes')

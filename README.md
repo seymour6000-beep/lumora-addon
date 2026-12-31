@@ -23,3 +23,8 @@ Lights and cameras in one place, on your Home Assistant. Server-side automations
 offline lights, a quick command box (Ctrl+K), energy estimates, accounts with roles and two-step sign-in, a pop-out window,
 Google Home and Alexa through Home Assistant, a Windows desktop app (`desktop/`) and an Android TV app (`tv-android/`).
 Details are in `lumora/DOCS.md`.
+
+## Harbour 11.1.0
+
+- Your car: with the FordConnect Query (or FordPass) integration in Home Assistant, `GET /api/vehicles` gives fuel, range, locks, doors, windows, tires and mileage to signed-in family and admins. Alloy shows it. Read only; the VIN and the location are never passed on.
+- A TV or PC linked with a code stays signed in for as long as it's used. Before, it was signed out 30 days after linking.

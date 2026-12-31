@@ -195,6 +195,39 @@ function create({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 8000, pr
   return {
     name: 'homeassistant',
     forgetFaded(id) { faded.delete(id); },
+    /* 11.1: your car, from the FordConnect Query or FordPass integration. Read only. The car's number (VIN) and where it is are never passed on. */
+    async vehicles() {
+      const states = await req('/api/states');
+      if (!Array.isArray(states)) throw Object.assign(new Error('Unexpected reply from Home Assistant'), { status: 502 });
+      const cars = new Map();
+      for (const s of states) {
+        const m = s && /^(?:sensor|lock)\.((?:fcq|fordpass)_[a-z0-9]{8,20})_([a-z0-9]+)$/.exec(String(s.entity_id));
+        if (!m) continue;
+        if (!cars.has(m[1])) cars.set(m[1], {});
+        const c = cars.get(m[1]);
+        /* the lock itself wins over a sensor with the same name */
+        if (!c[m[2]] || String(s.entity_id).startsWith('lock.')) c[m[2]] = s;
+      }
+      const know = (s) => (s && !['unavailable', 'unknown', 'unsupported', 'none', ''].includes(String(s.state).toLowerCase()) ? s : null);
+      const num = (s) => { const v = know(s) ? Number(s.state) : NaN; return Number.isFinite(v) ? v : null; };
+      const unitOf = (s) => (s && s.attributes ? String(s.attributes.unit_of_measurement || '').slice(0, 6) : '');
+      const open = (s) => { const v = know(s) ? String(s.state).toLowerCase() : ''; return v === 'open' ? true : v === 'closed' ? false : null; };
+      return [...cars.values()].filter((c) => c.fuel || c.fuelrange || c.odometer || c.soc).slice(0, 4).map((c, i) => {
+        const any = c.fuel || c.fuelrange || c.odometer || c.soc, tires = {}, ta = (know(c.tirepressure) || {}).attributes || {};
+        for (const [k, name] of [['frontLeft', 'Front left'], ['frontRight', 'Front right'], ['rearLeft', 'Rear left'], ['rearRight', 'Rear right']]) {
+          if (typeof ta[k] === 'string' || typeof ta[k] === 'number') tires[k] = { name, pressure: String(ta[k]).slice(0, 16), low: /low|alert|warn|critical|fault/i.test(String(ta[k + '_state'] || '')) };
+        }
+        const lk = know(c.doorlock) ? String(c.doorlock.state).toLowerCase() : '', at = know(c.lastrefresh) ? Date.parse(c.lastrefresh.state) : NaN;
+        return {
+          id: 'car' + (i + 1),
+          name: String((any.attributes || {}).friendly_name || '').replace(/[<>&"']/g, '').replace(/\s*(fuel range|fuel|odometer|state of charge)\s*$/i, '').replace(/^(19|20)\d\d\s+/, '').replace(/^ford\s+/i, '').replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi, '').trim().slice(0, 30) || 'Your car',
+          fuel: num(c.fuel), charge: num(c.soc), range: num(c.fuelrange), rangeUnit: unitOf(c.fuelrange), odometer: num(c.odometer), odometerUnit: unitOf(c.odometer),
+          locked: lk === 'locked' ? true : lk ? false : null, doorsOpen: open(c.doorstatus), windowsOpen: open(c.windowposition), tires,
+          oil: num(c.oil), battery: num(c.battery), outside: num(c.outsidetemp), outsideUnit: unitOf(c.outsidetemp), running: know(c.ignitionstatus) ? /^(on|run|start)/i.test(String(c.ignitionstatus.state)) : null,
+          at: Number.isFinite(at) ? at : Date.parse(any.last_updated || any.last_changed) || 0,
+        };
+      });
+    },
     isOtherId: (id) => OTHER_ID.test(String(id)),
     mapOther,
     async others(ids) {

@@ -952,6 +952,8 @@ function createApp(userConfig = {}) {
     if (!tok || tok.length < 20) return null;
     const s = store.sessions[sha(tok)];
     if (!s || s.exp < Date.now()) return null;
+    /* 11.1: a TV or PC linked with a code stays signed in for as long as it's used (once a day is enough to notice) */
+    if (s.dev && s.exp - Date.now() < (cfg.sessionDays - 1) * 86400000) { s.exp = Date.now() + cfg.sessionDays * 86400000; store.saveSessions(); }
     const user = store.db.users[s.uid];
     if (!user) return null;
     return { key: sha(tok), s, user };
@@ -976,10 +978,10 @@ function createApp(userConfig = {}) {
   const tvSweep = () => { const n = Date.now(); for (const [k, v] of tvPending) if (v.exp < n) tvPending.delete(k); };
   const tvFind = (code) => { tvSweep(); for (const v of tvPending.values()) if (v.code === code) return v; return null; };
   const isLanIp = (ip) => /^(::1$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|fe80:|f[cd][0-9a-f]{2}:|::ffff:(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/i.test(String(ip));
-  function startSession(req, res, user, keep) {
+  function startSession(req, res, user, keep, dev) {
     const tok = crypto.randomBytes(32).toString('base64url');
     const maxAge = keep ? cfg.sessionDays * 86400 : 12 * 3600;
-    store.sessions[sha(tok)] = { uid: user.id, exp: Date.now() + maxAge * 1000, created: Date.now() };
+    store.sessions[sha(tok)] = { uid: user.id, exp: Date.now() + maxAge * 1000, created: Date.now(), ...(dev ? { dev: true } : {}) };
     store.saveSessions();
     return cookie(req, tok, keep ? maxAge : null);
   }
@@ -1048,6 +1050,16 @@ function createApp(userConfig = {}) {
       const b = await readJson(req).catch(() => ({}));
       if (p === '/api/sleep/cancel') { sleepStop('Sleep mode stopped in {room}'); return json(req, res, 200, sleepView()); }
       try { const v = await sleepStart(b && b.minutes); broadcast('sleep', { t: Date.now() }); return json(req, res, 200, v); } catch (e) { return fail(req, res, e.status || 502, 'sleep_failed', e.message); }
+    }
+    /* 11.1: your car (guests don't see it) */
+    if (p === '/api/vehicles' && method === 'GET') {
+      const cs = currentSession(req);
+      if (!cs) return fail(req, res, 401, 'signed_out', 'Please sign in.');
+      if (roleOf(cs.user) === 'guest') return fail(req, res, 403, 'forbidden', 'Your account can’t see that.');
+      if (!ha) return json(req, res, 200, { vehicles: [] });
+      const wait = bump(hits, 'car|' + cs.user.id, 30, 60000);
+      if (wait) return fail(req, res, 429, 'rate_limited', 'Slow down a little.', { retryAfter: wait });
+      try { return json(req, res, 200, { vehicles: await ha.vehicles() }); } catch (e) { return fail(req, res, e.status || 502, 'device_error', e.message); }
     }
     if (p === '/api/media' && method === 'GET') {
       if (!currentSession(req)) return fail(req, res, 401, 'signed_out', 'Please sign in.');
@@ -1250,7 +1262,7 @@ function createApp(userConfig = {}) {
       const user = store.db.users[e.uid]; tvPending.delete(k);
       if (!user) return fail(req, res, 410, 'expired', 'That code has expired. Get a new one.');
       log('TV paired');
-      return json(req, res, 200, { user: publicUser(user) }, { 'Set-Cookie': startSession(req, res, user, true) });
+      return json(req, res, 200, { user: publicUser(user) }, { 'Set-Cookie': startSession(req, res, user, true, true) });
     }
 
     /* everything below needs a signed-in user */

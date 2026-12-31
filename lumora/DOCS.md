@@ -293,3 +293,8 @@ The Windows and TV apps still show their old names until they are updated. The f
 ## Harbour 11.0.3
 
 - Fixed: since December 1 the app added three Christmas routines by itself (all lights on in red at sunset, all switched to green at 8 pm, all off at 11 pm). They acted on every light in the house, and deleting them didn't stick because each phone, computer or TV added them again. Harbour no longer adds them, and the ones already added are switched off once when the add-on updates. They stay in Routines, so you can switch any of them back on, and they won't be switched off again.
+
+## Harbour 11.1.0
+
+- Your car: with the FordConnect Query (or FordPass) integration in Home Assistant, `GET /api/vehicles` gives fuel, range, locks, doors, windows, tires and mileage to signed-in family and admins. Alloy shows it. Read only; the VIN and the location are never passed on.
+- A TV or PC linked with a code stays signed in for as long as it's used. Before, it was signed out 30 days after linking.

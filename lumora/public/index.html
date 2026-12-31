@@ -2744,7 +2744,7 @@ $('updBtn').onclick=async()=>{
     else toast('You’re up to date. Version '+cur+' is the latest.');
   } finally{ b.disabled=false; b.classList.remove('busy'); }
 };
-const APP_VERSION='11.0.3';
+const APP_VERSION='11.1.0';
 const haUpdatesUrl=()=>{
   const o=(settings.haUrl||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\/[^\s]+$/.test(o)) return o+'/config/updates';
@@ -5117,6 +5117,7 @@ document.addEventListener('pointerdown',e=>{ if(openColor&&!(e.target.closest&&e
 /* ---- 2.4: what's new, phone alerts, screensaver ---- */
 const RELEASE_NOTES={
   '8.1.1':{t:'Lumora 8.1.1',items:["The weather, warnings and school-status chips in the top bar fit on one tidy line instead of being cut off, and the school icon draws properly.", "The Exit full screen button now sits under the top-right buttons so it never covers the weather."]},
+  '11.1.0':{t:'Your car, and staying signed in',items:["Harbour can read a Ford that's linked to Home Assistant (fuel, range, locks, tires) and pass it to Alloy on your PC. It only reads, and never says where the car is.", "TVs and PCs linked with a code stay signed in for as long as you use them, instead of asking again every 30 days."]},
   '11.0.3':{t:'Christmas routines off',items:["Harbour no longer adds the three Christmas routines by itself. They turned every light on in red at sunset and switched them all to green at 8 pm. The ones already added are switched off; turn any back on in Routines if you want it."]},
   '11.0.2':{t:'HD logo',items:["A new, more detailed lighthouse logo: a glowing lamp, light beams, a night sky and waves, sharp on big screens and 4K TVs. The app icons and the Windows taskbar icon use it too."]},
   '11.0.1':{t:'Harbour fixes',items:["Picking a design while Follow my device is on now sticks, and is kept for that time of day.", "Turning Christmas off no longer keeps the other seasons off.", "Nocturne has its own navy look again instead of matching Hearth.", "On a TV the remote help bar no longer covers the dock.", "The Windows app has the lighthouse icon."]},
